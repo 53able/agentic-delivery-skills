@@ -1,0 +1,71 @@
+{
+  "purpose": "README でスキル群の使い方の全体像を示す",
+  "audience": "スキル群を導入する開発者。SDDやエージェント開発の用語は概ね知っている",
+  "message": "7スキルは直列に流れ、4か所で人間が判断し、停止時は spec/plan に戻り、出荷・障害後の教訓は harness とレビュー項目に戻る",
+  "source_summary": "README のワークフロー節と各 SKILL.md の受け渡し記述",
+  "explanation": {
+    "reader_question": "どの順にスキルを使い、どこで人間が判断し、学びや停止はどこへ戻るか？",
+    "understanding_gap": "テキストの縦並びでは、人間のチェックポイントと機械のゲートの区別、および戻りの経路（停止・還元）が読み取れない",
+    "visual_strategy": "スキルを縦一列に置き、人間のチェックポイントは各スキル右のバッジ、機械のゲートは矢印上のラベルで区別する。戻りの経路は破線で左右に分ける",
+    "output_format": "svg",
+    "source_basis": [
+      {"id": "s1", "text": "README: harness-setup → spec-interviewer → plan-and-decompose → task-executor-handoff → adversarial-review-gate → safe-release-and-sre → harness-learn-and-ops"},
+      {"id": "s2", "text": "spec-interviewer Step 3: Spec review（人間のチェックポイント）を依頼する"},
+      {"id": "s3", "text": "plan-and-decompose: plan review は SDD ループで最も費用対効果の高いゲート。承認されるまで実装に進まない"},
+      {"id": "s4", "text": "adversarial-review-gate Step 0: 決定的ゲート（Layer 1）が緑でなければレビューしない"},
+      {"id": "s5", "text": "README: Diff review（人間）、Deployment review（人間）"},
+      {"id": "s6", "text": "task-executor-handoff 停止条件: 実行中に spec/plan を書き換えず、止めて spec と plan を直してから再開する"},
+      {"id": "s7", "text": "harness-learn-and-ops: 教訓は CI・rules・AGENTS.md・docs/review-items.md へ還元する"}
+    ],
+    "claim_visual_map": [
+      {"claim": "スキルは harness-setup から learn まで順に使う", "source_ids": ["s1"], "element_ids": ["e1", "e2", "e3", "e4", "e5", "e6", "e7"]},
+      {"claim": "spec・plan・diff・deployment の4か所で人間が判断する", "source_ids": ["s2", "s3", "s5"], "element_ids": ["g1", "g2", "g3", "g4"]},
+      {"claim": "レビュー前に CI（Layer 1）がグリーンである必要がある", "source_ids": ["s4"], "element_ids": ["m1", "e4", "e5"]},
+      {"claim": "実装中に停止条件に当たったら spec/plan を直して再開する", "source_ids": ["s6"], "element_ids": ["e4", "e3"]},
+      {"claim": "教訓は harness とレビュー項目に戻る", "source_ids": ["s7"], "element_ids": ["e7", "e1", "e5"]}
+    ]
+  },
+  "elements": [
+    {"id": "e1", "label": "harness-setup", "type": "process", "priority": "primary"},
+    {"id": "e2", "label": "spec-interviewer", "type": "process", "priority": "primary"},
+    {"id": "e3", "label": "plan-and-decompose", "type": "process", "priority": "primary"},
+    {"id": "e4", "label": "task-executor-handoff", "type": "process", "priority": "primary"},
+    {"id": "e5", "label": "adversarial-review-gate", "type": "process", "priority": "primary"},
+    {"id": "e6", "label": "safe-release-and-sre", "type": "process", "priority": "primary"},
+    {"id": "e7", "label": "harness-learn-and-ops", "type": "process", "priority": "primary"},
+    {"id": "g1", "label": "Spec review", "type": "state", "priority": "secondary"},
+    {"id": "g2", "label": "Plan review（最重要）", "type": "state", "priority": "secondary"},
+    {"id": "g3", "label": "Diff review", "type": "state", "priority": "secondary"},
+    {"id": "g4", "label": "Deployment review", "type": "state", "priority": "secondary"},
+    {"id": "m1", "label": "Layer 1（CI）グリーン", "type": "state", "priority": "support"}
+  ],
+  "relationships": [
+    {"from": "e1", "to": "e2", "verb": "次に使う", "direction": "one-way", "kind": "sequence"},
+    {"from": "e2", "to": "e3", "verb": "次に使う", "direction": "one-way", "kind": "sequence"},
+    {"from": "e3", "to": "e4", "verb": "次に使う", "direction": "one-way", "kind": "sequence"},
+    {"from": "e4", "to": "e5", "verb": "CIグリーン後に次へ", "direction": "one-way", "kind": "sequence"},
+    {"from": "e5", "to": "e6", "verb": "次に使う", "direction": "one-way", "kind": "sequence"},
+    {"from": "e6", "to": "e7", "verb": "出荷・復旧後に次へ", "direction": "one-way", "kind": "sequence"},
+    {"from": "e4", "to": "e3", "verb": "停止条件で戻る", "direction": "one-way", "kind": "flow"},
+    {"from": "e7", "to": "e1", "verb": "ルール・CI・AGENTS.md を更新", "direction": "one-way", "kind": "flow"},
+    {"from": "e7", "to": "e5", "verb": "review-items に追記", "direction": "one-way", "kind": "flow"},
+    {"from": "g1", "to": "e2", "verb": "出力を承認", "direction": "none", "kind": "depend"},
+    {"from": "g2", "to": "e3", "verb": "出力を承認", "direction": "none", "kind": "depend"},
+    {"from": "g3", "to": "e5", "verb": "出力を承認", "direction": "none", "kind": "depend"},
+    {"from": "g4", "to": "e6", "verb": "出力を承認", "direction": "none", "kind": "depend"}
+  ],
+  "groups": [
+    {"label": "初期構築", "element_ids": ["e1"]},
+    {"label": "SDD ループ", "element_ids": ["e2", "e3", "e4", "e5", "e6"]},
+    {"label": "還元", "element_ids": ["e7"]}
+  ],
+  "candidate_patterns": ["直列＋フィードバック循環（縦）", "スイムレーン（エージェント／人間）"],
+  "selected_pattern": "直列＋フィードバック循環（縦）。スイムレーンは人間レーンが疎になり線が増えるため不採用",
+  "style_rules": {
+    "shape_semantics": "角丸矩形=スキル、ピル形=人間のチェックポイント、小さな矩形=機械のゲート",
+    "color_semantics": "スキル=青系、人間=琥珀系、機械=灰系、グループ=薄い背景帯。色に加えて形とラベルで区別",
+    "line_semantics": "実線矢印=次に使うスキル、破線矢印=戻りの経路（停止・還元）",
+    "font_weight_rules": "スキル名のみ太字、その他は通常"
+  },
+  "open_questions": []
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Safe Release & SRE"
+  short_description: "Check rollout safety and triage post-deploy incidents"
+  default_prompt: "Use $safe-release-and-sre to check this change for a safe rollout plan."

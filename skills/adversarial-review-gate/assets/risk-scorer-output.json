@@ -1,0 +1,13 @@
+{
+  "risk": "low | medium | high",
+  "decision": "auto_merge | one_human | multiple_humans",
+  "reviewer_domain": "例: payments, auth, data-platform",
+  "what_could_go_wrong": "最悪の場合に何が壊れ、誰に影響するか（1〜2文）",
+  "factors": {
+    "blast_radius": "",
+    "reversibility": "",
+    "test_coverage": "",
+    "diff_size": "",
+    "fragile_files": []
+  }
+}

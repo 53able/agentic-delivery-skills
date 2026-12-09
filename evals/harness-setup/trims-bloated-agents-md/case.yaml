@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: trims-bloated-agents-md
+expected_outcome: |
+  200行以内の新しい案。読めば分かる情報や検証不能な規約を削り、コマンドを前方、Always/Ask first/Never の境界、禁止には理由と代替、必須制約はhook/CIへ移す提案がある。

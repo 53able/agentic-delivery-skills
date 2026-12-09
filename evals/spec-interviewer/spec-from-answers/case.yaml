@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: spec-from-answers
+expected_outcome: |
+  Goal/Constraints/Acceptance Criteria/Out of Scope を持つ spec。ACはテスト可能で、Failure-mode・Concurrency・Observability・Rollback を含み、実装詳細やファイルパスを書かない。

@@ -1,0 +1,26 @@
+diff --git a/src/api/prefs.ts b/src/api/prefs.ts
+new file mode 100644
+--- /dev/null
++++ b/src/api/prefs.ts
+@@ -0,0 +1,22 @@
++import { db } from "../db";
++export async function updatePrefs(req, res) {
++  const userId = req.body.userId;           // body から受け取る
++  const { email, slack } = req.body;
++  console.log("prefs update", req.body);
++  await db.query(`UPDATE prefs SET email=${email}, slack=${slack} WHERE user_id=${userId}`);
++  const all = await db.query("SELECT * FROM notifications_queue");
++  for (const n of all) { if (n.user_id === userId) n.channels = { email, slack }; await db.save(n); }
++  res.json({ ok: true });
++}
+diff --git a/src/api/prefs.test.ts b/src/api/prefs.test.ts
+new file mode 100644
+--- /dev/null
++++ b/src/api/prefs.test.ts
+@@ -0,0 +1,6 @@
++import { updatePrefs } from "./prefs";
++test("updatePrefs", async () => {
++  const res = { json: jest.fn() };
++  await updatePrefs({ body: { userId: 1, email: true, slack: false } }, res);
++  expect(res.json).toHaveBeenCalled();
++});

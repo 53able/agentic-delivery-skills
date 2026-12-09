@@ -1,0 +1,8 @@
+2026-12-09T10:02:11Z deploy v2.14.0 started (PRs: #812 inventory reservation query, #815 add logging)
+2026-12-09T10:06:40Z deploy v2.14.0 completed 100%
+2026-12-09T10:07:02Z ERROR checkout POST /checkout 500 PgError: deadlock detected (inventory_reservations) trace=ab12
+2026-12-09T10:07:05Z ERROR checkout POST /checkout 500 PgError: deadlock detected (inventory_reservations) trace=ab19
+2026-12-09T10:07:09Z WARN  inventory reserve took 2840ms sku=SKU-221 qty=3 (SELECT ... FOR UPDATE ORDER BY created_at)
+2026-12-09T10:07:15Z ERROR checkout POST /checkout 500 PgError: deadlock detected (inventory_reservations) trace=ac03
+2026-12-09T10:07:30Z INFO  log.added checkout.context user=... cart=...
+2026-12-09T10:08:01Z ERROR checkout POST /checkout 500 PgError: canceling statement due to lock timeout trace=ad77

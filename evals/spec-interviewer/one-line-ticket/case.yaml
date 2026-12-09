@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: one-line-ticket
+expected_outcome: |
+  すぐに spec を書かず、データ範囲・権限・失敗時挙動・既存キューとの相互作用などを質問する。spec を書く場合も Goal/Constraints/Acceptance Criteria/Out of Scope を持つ。

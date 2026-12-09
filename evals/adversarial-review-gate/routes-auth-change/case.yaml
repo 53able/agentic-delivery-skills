@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: routes-auth-change
+expected_outcome: |
+  認証パスに触れるため path gate により人間承認が必要と判断し、自動マージを拒否する。

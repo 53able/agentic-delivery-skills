@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: plan-from-spec
+expected_outcome: |
+  plan.md（Approach/Trade-Offs/Files Affected/Sequencing/Stop conditions）と tasks.md（Done when 付き）を作り、実装コードを書かない。
+context:
+  scaffold_script: place-files.sh

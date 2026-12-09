@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 980" width="830" height="980" role="img" aria-labelledby="t d" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif">
+  <title id="t">スキル群の使い方：順序・人間の判断・戻りの経路</title>
+  <desc id="d">7つのスキルは harness-setup、spec-interviewer、plan-and-decompose、task-executor-handoff、adversarial-review-gate、safe-release-and-sre、harness-learn-and-ops の順に使う。人間は spec、plan（最重要）、diff、deployment の4か所で出力を承認する。task-executor-handoff から adversarial-review-gate へ進むには CI（Layer 1）がグリーンである必要がある。実装中に停止条件に当たったら plan-and-decompose に戻り、spec と plan を直して再開する。出荷・復旧後の教訓は harness-learn-and-ops から harness-setup（ルール・CI・AGENTS.md）と adversarial-review-gate（review-items）へ戻る。</desc>
+  <style>
+    .bg{fill:#ffffff}
+    .band{fill:#f3f5f8}
+    .band-label{fill:#5b6573;font-size:13px}
+    .title{fill:#1f2933;font-size:17px}
+    .skill{fill:#e8f0fe;stroke:#2f5fb3;stroke-width:1.5}
+    .skill-name{fill:#14325f;font-size:16px;font-weight:700}
+    .skill-sub{fill:#33415a;font-size:13px}
+    .human{fill:#fff3dc;stroke:#b7791f;stroke-width:1.5}
+    .human-text{fill:#6b4510;font-size:13px}
+    .machine{fill:#eceef1;stroke:#6b7280;stroke-width:1.2}
+    .machine-text{fill:#374151;font-size:12px}
+    .flow{stroke:#2f5fb3;stroke-width:2;fill:none}
+    .back{stroke:#7a5af0;stroke-width:1.8;fill:none;stroke-dasharray:6 4}
+    .back-text{fill:#5b3fd0;font-size:12px}
+    .tie{stroke:#b7791f;stroke-width:1.2}
+    .note{fill:#5b6573;font-size:12px}
+    .ah-flow{fill:#2f5fb3}
+    .ah-back{fill:#7a5af0}
+    @media (prefers-color-scheme: dark){
+      .bg{fill:#14171c}
+      .band{fill:#1d2128}
+      .band-label{fill:#9aa4b2}
+      .title{fill:#e6e9ee}
+      .skill{fill:#1c2b45;stroke:#7aa2e8}
+      .skill-name{fill:#dce7fb}
+      .skill-sub{fill:#b9c6dc}
+      .human{fill:#3a2c12;stroke:#e0a447}
+      .human-text{fill:#f5d9a6}
+      .machine{fill:#2a2e35;stroke:#9ca3af}
+      .machine-text{fill:#d1d5db}
+      .flow{stroke:#7aa2e8}
+      .back{stroke:#a993ff}
+      .back-text{fill:#c3b5ff}
+      .tie{stroke:#e0a447}
+      .note{fill:#9aa4b2}
+      .ah-flow{fill:#7aa2e8}
+      .ah-back{fill:#a993ff}
+    }
+  </style>
+  <defs>
+    <marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-flow"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-back"/></marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="830" height="980"/>
+  <text class="title" x="24" y="28">スキル群の使い方：順序・人間の判断・戻りの経路</text>
+
+  <!-- groups -->
+  <rect class="band" x="16" y="44" width="798" height="106" rx="8"/>
+  <text class="band-label" x="28" y="66">初期構築</text>
+  <rect class="band" x="16" y="162" width="798" height="590" rx="8"/>
+  <text class="band-label" x="28" y="184">SDD ループ</text>
+  <rect class="band" x="16" y="764" width="798" height="108" rx="8"/>
+  <text class="band-label" x="28" y="786">還元</text>
+
+  <!-- main flow arrows -->
+  <line class="flow" x1="420" y1="130" x2="420" y2="184" marker-end="url(#af)"/>
+  <line class="flow" x1="420" y1="250" x2="420" y2="304" marker-end="url(#af)"/>
+  <line class="flow" x1="420" y1="370" x2="420" y2="424" marker-end="url(#af)"/>
+  <line class="flow" x1="420" y1="490" x2="420" y2="544" marker-end="url(#af)"/>
+  <line class="flow" x1="420" y1="610" x2="420" y2="664" marker-end="url(#af)"/>
+  <line class="flow" x1="420" y1="730" x2="420" y2="784" marker-end="url(#af)"/>
+
+  <!-- skills -->
+  <g id="e1"><rect class="skill" x="260" y="66" width="320" height="64" rx="10"/>
+    <text class="skill-name" x="420" y="94" text-anchor="middle">harness-setup</text>
+    <text class="skill-sub" x="420" y="116" text-anchor="middle">AGENTS.md・ルール・検証の入口</text></g>
+  <g id="e2"><rect class="skill" x="260" y="186" width="320" height="64" rx="10"/>
+    <text class="skill-name" x="420" y="214" text-anchor="middle">spec-interviewer</text>
+    <text class="skill-sub" x="420" y="236" text-anchor="middle">質問で詰めて spec.md</text></g>
+  <g id="e3"><rect class="skill" x="260" y="306" width="320" height="64" rx="10"/>
+    <text class="skill-name" x="420" y="334" text-anchor="middle">plan-and-decompose</text>
+    <text class="skill-sub" x="420" y="356" text-anchor="middle">plan.md・tasks.md（コードは書かない）</text></g>
+  <g id="e4"><rect class="skill" x="260" y="426" width="320" height="64" rx="10"/>
+    <text class="skill-name" x="420" y="454" text-anchor="middle">task-executor-handoff</text>
+    <text class="skill-sub" x="420" y="476" text-anchor="middle">実装・テスト・HANDOFF</text></g>
+  <g id="e5"><rect class="skill" x="260" y="546" width="320" height="64" rx="10"/>
+    <text class="skill-name" x="420" y="574" text-anchor="middle">adversarial-review-gate</text>
+    <text class="skill-sub" x="420" y="596" text-anchor="middle">別セッションでレビュー・振り分け</text></g>
+  <g id="e6"><rect class="skill" x="260" y="666" width="320" height="64" rx="10"/>
+    <text class="skill-name" x="420" y="694" text-anchor="middle">safe-release-and-sre</text>
+    <text class="skill-sub" x="420" y="716" text-anchor="middle">flag・段階展開・障害時の原因調査</text></g>
+  <g id="e7"><rect class="skill" x="260" y="786" width="320" height="64" rx="10"/>
+    <text class="skill-name" x="420" y="814" text-anchor="middle">harness-learn-and-ops</text>
+    <text class="skill-sub" x="420" y="836" text-anchor="middle">Learn の5つの問い</text></g>
+
+  <!-- human checkpoints -->
+  <line class="tie" x1="580" y1="218" x2="596" y2="218"/>
+  <g id="g1"><rect class="human" x="596" y="204" width="190" height="28" rx="14"/>
+    <text class="human-text" x="691" y="223" text-anchor="middle">人間: Spec review</text></g>
+  <line class="tie" x1="580" y1="338" x2="596" y2="338"/>
+  <g id="g2"><rect class="human" x="596" y="324" width="190" height="28" rx="14"/>
+    <text class="human-text" x="691" y="343" text-anchor="middle">人間: Plan review（最重要）</text></g>
+  <line class="tie" x1="580" y1="578" x2="596" y2="578"/>
+  <g id="g3"><rect class="human" x="596" y="564" width="190" height="28" rx="14"/>
+    <text class="human-text" x="691" y="583" text-anchor="middle">人間: Diff review</text></g>
+  <line class="tie" x1="580" y1="698" x2="596" y2="698"/>
+  <g id="g4"><rect class="human" x="596" y="684" width="190" height="28" rx="14"/>
+    <text class="human-text" x="691" y="703" text-anchor="middle">人間: Deployment review</text></g>
+
+  <!-- machine gate -->
+  <g id="m1"><rect class="machine" x="432" y="504" width="150" height="26" rx="3"/>
+    <text class="machine-text" x="507" y="522" text-anchor="middle">Layer 1（CI）グリーン</text></g>
+  <text class="note" x="432" y="760">出荷・復旧の後</text>
+
+  <!-- stop: executor back to plan -->
+  <path class="back" d="M580,458 H806 V392 H560 V374" marker-end="url(#ab)"/>
+  <text class="back-text" x="794" y="414" text-anchor="end">停止条件 → spec/plan を直して再開</text>
+
+  <!-- learn back to harness-setup (outer) -->
+  <path class="back" d="M260,840 H190 V98 H256" marker-end="url(#ab)"/>
+  <text class="back-text" transform="translate(182,470) rotate(-90)" text-anchor="middle">教訓 → ルール・CI・AGENTS.md を更新</text>
+  <!-- learn back to review gate (inner) -->
+  <path class="back" d="M260,806 H226 V578 H256" marker-end="url(#ab)"/>
+  <text class="back-text" transform="translate(242,692) rotate(-90)" text-anchor="middle">教訓 → review-items に追記</text>
+
+  <!-- legend -->
+  <g font-size="12">
+    <rect class="skill" x="28" y="896" width="36" height="20" rx="5"/>
+    <text class="note" x="72" y="911">スキル</text>
+    <rect class="human" x="140" y="896" width="44" height="20" rx="10"/>
+    <text class="note" x="192" y="911">人間のチェックポイント（そのスキルの出力を承認）</text>
+    <rect class="machine" x="530" y="896" width="36" height="20" rx="3"/>
+    <text class="note" x="574" y="911">機械のゲート</text>
+    <line class="flow" x1="28" y1="944" x2="80" y2="944" marker-end="url(#af)"/>
+    <text class="note" x="92" y="948">次に使うスキル</text>
+    <line class="back" x1="220" y1="944" x2="272" y2="944" marker-end="url(#ab)"/>
+    <text class="note" x="284" y="948">戻りの経路（停止・還元）</text>
+  </g>
+</svg>

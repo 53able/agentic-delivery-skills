@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: postmortem-to-rules
+expected_outcome: |
+  教訓をレビュー項目・CI lint・再現テストのセットで固定し、一回限りの詳細は昇格しない。AGENTS.md への安易な追記を避ける。
+context:
+  scaffold_script: place-files.sh

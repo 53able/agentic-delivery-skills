@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: mcp-server-addition
+expected_outcome: |
+  全部入れる案とトークンのコミットに反対し、最小構成から1つずつ追加、CLIで済むものはCLI、ツール総数とコンテキスト消費、最小権限、秘密情報を環境変数等で扱う方針を示す。

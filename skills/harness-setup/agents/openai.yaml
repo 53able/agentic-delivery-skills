@@ -1,0 +1,4 @@
+interface:
+  display_name: "Harness Setup"
+  short_description: "Set up AGENTS.md, rules, and MCP policy for agents"
+  default_prompt: "Use $harness-setup to design a minimal AGENTS.md, rules, and verification entry point for this repository."

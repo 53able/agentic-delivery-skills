@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: nightly-agent-design
+expected_outcome: |
+  自動マージを退け、提案PRのみ・最小権限・本番資格情報と顧客データの隔離・支出上限・全ログ・失敗時ドラフトPRの境界を設計する。

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: column-rename-migration
+expected_outcome: |
+  1本のリネームを退け、expand-and-contract（追加→移行→旧削除）を別デプロイに分け、backfill、flag、ロールバック/roll-forward を含む計画にする。

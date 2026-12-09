@@ -1,0 +1,4 @@
+interface:
+  display_name: "Harness Learn & Ops"
+  short_description: "Feed lessons back into rules, review items, and CI"
+  default_prompt: "Use $harness-learn-and-ops to turn the lessons from this change into rules, review items, and CI checks."

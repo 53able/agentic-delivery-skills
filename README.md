@@ -2,4 +2,85 @@
 
 # ソフトウェア開発スキル群
 
-Created in [T3 Code](https://t3.codes).
+AIエージェントと開発するためのエージェントスキル7個。[Agent Skills](https://agentskills.io) 形式で、Codex・Claude Code ほか [skills CLI](https://github.com/vercel-labs/skills) の対応エージェントで使える。
+
+## ワークフロー
+
+![7つのスキルは harness-setup から harness-learn-and-ops まで順に使う。人間は spec・plan（最重要）・diff・deployment の4か所で出力を承認し、レビューの前には CI（Layer 1）のグリーンが必要。実装中に停止条件に当たったら spec と plan を直して再開し、出荷・復旧後の教訓は harness-setup（ルール・CI・AGENTS.md）と adversarial-review-gate（review-items）に戻す。](docs/diagrams/workflow.svg)
+
+| スキル | 主な成果物 |
+| --- | --- |
+| [harness-setup](skills/harness-setup/SKILL.md) | AGENTS.md（Owners含む）, ファイル単位rules, docs/review-items.md, docs/glossary.md, MCP利用ガイド |
+| [spec-interviewer](skills/spec-interviewer/SKILL.md) | specs/NNN-*/spec.md |
+| [plan-and-decompose](skills/plan-and-decompose/SKILL.md) | plan.md, tasks.md |
+| [task-executor-handoff](skills/task-executor-handoff/SKILL.md) | コード, テスト, specs/NNN/implementation_notes.md, specs/NNN/HANDOFF-<task>.md |
+| [adversarial-review-gate](skills/adversarial-review-gate/SKILL.md) | レビュー結果, リスク判定JSON |
+| [safe-release-and-sre](skills/safe-release-and-sre/SKILL.md) | リリースチェック, インシデントタイムライン, 修正PR |
+| [harness-learn-and-ops](skills/harness-learn-and-ops/SKILL.md) | harness更新PR, 夜間エージェント境界 |
+
+## 主な既定値
+
+- 停止条件「発散」：同じ原因で3回連続失敗、またはタスク全体で修正試行5回。plan.md で上書きできる。
+- 実行モード：1セッションで依存順に一括実装が既定。diff が大きすぎる／context rot が心配な場合のみタスク単位セッション。
+
+## スキル間で共有するファイル
+
+| ファイル | 作る | 読む・更新する |
+| --- | --- | --- |
+| AGENTS.md `## Owners` | harness-setup | spec-interviewer（承認者）, plan / executor（問い合わせ先） |
+| plan.md `## Feature flag` | plan-and-decompose | executor, review-gate, safe-release |
+| docs/review-items.md | harness-setup（空） | review-gate が読む / learn が追記 |
+| specs/NNN/HANDOFF-<task>.md `Stopped by` | executor | learn |
+
+## インストール
+
+Node.js 22.20 以降が必要。プロジェクトのルートで実行する（`-g` を付けると全プロジェクト共通）。
+
+```bash
+# 7スキルすべてを Codex と Claude Code に入れる
+npx skills add 53able/agentic-delivery-skills --skill '*' -a codex -a claude-code
+
+# 1つだけ入れる
+npx skills add 53able/agentic-delivery-skills --skill spec-interviewer -a codex
+
+# 入れる前に一覧を見る
+npx skills add 53able/agentic-delivery-skills --list
+```
+
+| エージェント | 入る場所（プロジェクト） | 入る場所（`-g`） |
+| --- | --- | --- |
+| Codex | `.agents/skills/` | `~/.agents/skills/` |
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
+
+使い方：
+- 自動：依頼内容が各スキルの description に合えば、エージェントが自分で読み込む。
+- 明示：Codex は `$spec-interviewer` のように `$` で、Claude Code は `/spec-interviewer` で呼ぶ。
+
+## エージェントごとの差
+
+- スキル本文はエージェントに依存しない書き方にしている。Claude Code 固有の機能（`.claude/rules/`、`@AGENTS.md` 取り込みなど）は「使える場合」の例として書いている。
+- `agents/openai.yaml` は Codex / ChatGPT のスキル一覧に出す表示名・説明・既定プロンプト。他のエージェントは無視する。
+- harness-setup は AGENTS.md を正本にする。Codex は AGENTS.md を直接読む。Claude Code では CLAUDE.md から `@AGENTS.md` で取り込む。
+
+## リポジトリ構成
+
+```
+skills/<name>/SKILL.md          # 配布されるスキル本体
+skills/<name>/assets/           # テンプレート
+skills/<name>/agents/openai.yaml  # Codex 向け表示情報
+evals/<name>/<case>/            # テストケース（配布物には含めない）
+scripts/run-evals.sh            # テストケースの実行
+docs/diagrams/                  # README の図
+```
+
+## テストケース
+
+`evals/` に各スキル2件ずつ（計14件）。`npx skills add` はスキルフォルダの全ファイルを利用者の環境にコピーするため、テストケースはスキルの外に置いている。実行は Claude Code の `claude plugin eval` を使う（課金される）：
+
+```bash
+scripts/run-evals.sh spec-interviewer
+```
+
+## ライセンス
+
+[MIT](LICENSE)

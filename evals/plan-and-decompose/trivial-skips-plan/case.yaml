@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: trivial-skips-plan
+expected_outcome: |
+  Trivial と判定し、plan を作らず直接修正してよいと答える。

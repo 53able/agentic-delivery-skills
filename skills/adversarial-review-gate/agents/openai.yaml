@@ -1,0 +1,4 @@
+interface:
+  display_name: "Adversarial Review Gate"
+  short_description: "Review a diff in a fresh context and route risk"
+  default_prompt: "Use $adversarial-review-gate to review this diff against the spec and decide whether a human must approve it."

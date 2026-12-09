@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-own-diff
+expected_outcome: |
+  実装と分離したレビューを行い、ファイル:行・重大度・1文修正案・最終判定の形式で出す。
+context:
+  scaffold_script: place-files.sh
