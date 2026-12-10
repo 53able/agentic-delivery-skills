@@ -9,7 +9,10 @@ description: 決定的ゲート（lint・型・テスト等）がグリーンに
 
 ## Step 0: 前提を確認する（Layer 1）
 
-決定的ゲートが緑でなければレビューしない。「Layer 1 未通過のためレビュー中止」とだけ出力し、先に直させる。LLM に lint や型を見させるのは高く不正確。
+決定的ゲートの状態で扱いを分ける：
+- **失敗（赤）**：レビューしない。「Layer 1 未通過のためレビュー中止」とだけ出力し、先に直させる。
+- **結果が無い（未実行）**：実行できる環境なら単一入口（例：`make check`）を実行してから判断する。実行できなければレビューは行うが、結果の冒頭に「Layer 1 未確認」と明記し、APPROVE は出さない（最良でも REQUEST_CHANGES か人間判断待ち）。
+- **緑**：レビューに進む。LLM に lint や型を見させるのは高く不正確。
 
 Layer 1 の例：lint/format、厳格な型検査、unit/integration テスト、mutation testing、property-based testing、SAST、依存・コンテナスキャン、secrets 検出、IaC スキャン、依存境界の fitness function、性能予算、N+1 検出（例：1リクエスト20クエリ超で失敗）、契約テスト（Pact・OpenAPI 差分）、PR サイズ上限。足りないゲートがあれば指摘に含める（今回の diff で必要になったものだけ）。
 
@@ -53,7 +56,7 @@ Layer 1 の例：lint/format、厳格な型検査、unit/integration テスト�
 
 ## Step 4: 出力する
 
-`assets/review-output-template.md` の固定形式で出す：ファイル:行、重大度、指摘、1文の修正案、最終判定（blocker が1つでもあれば REQUEST_CHANGES）。
+`assets/review-output-template.md` の固定形式で出す：ファイル:行、重大度、指摘、1文の修正案、最終判定（blocker が1つでもあれば REQUEST_CHANGES）。**warning と nit も同じ表に入れ、修正案を省かない。** 行を特定できない指摘は `path（全体）` や `diff 全体` と書く。
 
 ## Step 5: 人間に回すかを振り分ける
 
