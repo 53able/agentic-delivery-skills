@@ -1,0 +1,27 @@
+{
+  "name": "agentic-delivery-skills",
+  "owner": {
+    "name": "53able"
+  },
+  "metadata": {
+    "description": "Spec-driven delivery skills for coding agents: harness, spec, plan, execute, review, release, learn",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "agentic-delivery",
+      "description": "Seven skills covering harness setup, spec interviews, planning, task handoff, adversarial review, safe release, and learning loops",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/harness-setup",
+        "./skills/spec-interviewer",
+        "./skills/plan-and-decompose",
+        "./skills/task-executor-handoff",
+        "./skills/adversarial-review-gate",
+        "./skills/safe-release-and-sre",
+        "./skills/harness-learn-and-ops"
+      ]
+    }
+  ]
+}
