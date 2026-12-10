@@ -56,18 +56,27 @@ npx skills add 53able/agentic-delivery-skills --list
 - 自動：依頼内容が各スキルの description に合えば、エージェントが自分で読み込む。
 - 明示：Codex は `$spec-interviewer` のように `$` で、Claude Code は `/spec-interviewer` で呼ぶ。
 
-### Claude Code プラグインとして入れる
+### プラグインとして入れる（名前空間付き）
 
-同じ名前のスキルが他の配布元にあると、`npx skills add` は後から入れたほうで上書きする。Claude Code ではプラグインとして入れると、スキル名が `agentic-delivery:` 付きになり衝突しない。
+同じ名前のスキルが他の配布元にあると、`npx skills add` は後から入れたほうで上書きする。プラグインとして入れると、スキル名が `agentic-delivery:spec-interviewer` のように `agentic-delivery:` 付きになり衝突しない。Codex と Claude Code はどちらも `.claude-plugin/marketplace.json` を読む。
+
+Codex：
+
+```bash
+codex plugin marketplace add 53able/agentic-delivery-skills
+codex plugin add agentic-delivery@agentic-delivery-skills
+```
+
+Claude Code：
 
 ```
 /plugin marketplace add 53able/agentic-delivery-skills
 /plugin install agentic-delivery@agentic-delivery-skills
 ```
 
-明示呼び出しは `/agentic-delivery:spec-interviewer` になる。`npx skills add` で入れた同名スキルと併用しないこと（同じスキルが二重に読み込まれる）。
+更新は Codex なら `codex plugin marketplace upgrade`、Claude Code なら `/plugin marketplace update`。`npx skills add` で入れた同名スキルと併用しないこと（同じスキルが二重に読み込まれる）。
 
-Codex など他のエージェントで名前が衝突する場合は、`npx skills add` の `--rename` で別名を付けて入れる：
+プラグインに対応していないエージェントで名前が衝突する場合は、`npx skills add` の `--rename` で別名を付けて入れる：
 
 ```bash
 npx skills add 53able/agentic-delivery-skills --skill harness-setup --rename ads-harness-setup -a codex
@@ -85,7 +94,7 @@ npx skills add 53able/agentic-delivery-skills --skill harness-setup --rename ads
 skills/<name>/SKILL.md          # 配布されるスキル本体
 skills/<name>/assets/           # テンプレート
 skills/<name>/agents/openai.yaml  # Codex 向け表示情報
-.claude-plugin/marketplace.json # Claude Code プラグイン用の定義
+.claude-plugin/marketplace.json # プラグイン定義（Codex と Claude Code が読む）
 evals/<name>/<case>/            # テストケース（配布物には含めない）
 scripts/run-evals.sh            # テストケースの実行
 docs/diagrams/                  # README の図
