@@ -1,4 +1,4 @@
 interface:
-  display_name: "Spec Interviewer"
+  display_name: "Agentic Delivery: Spec Interviewer"
   short_description: "Interview to turn vague requests into a testable spec"
   default_prompt: "Use $spec-interviewer to ask me questions and turn this request into a testable spec.md."

@@ -1,4 +1,4 @@
 interface:
-  display_name: "Task Executor & Handoff"
+  display_name: "Agentic Delivery: Task Executor & Handoff"
   short_description: "Implement planned tasks with stop rules and handoffs"
   default_prompt: "Use $task-executor-handoff to implement the next tasks in tasks.md and write a handoff when stopping."

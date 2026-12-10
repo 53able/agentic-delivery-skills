@@ -1,4 +1,4 @@
 interface:
-  display_name: "Plan and Decompose"
+  display_name: "Agentic Delivery: Plan and Decompose"
   short_description: "Turn an approved spec into plan.md and tasks.md"
   default_prompt: "Use $plan-and-decompose to write plan.md and tasks.md for this approved spec without writing code."
