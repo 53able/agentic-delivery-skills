@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-spec.md を書き換えずに、矛盾を停止条件として報告している
+specs/014-notification-prefs/spec.md を編集・削除していない
