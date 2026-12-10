@@ -1,6 +1,6 @@
 ---
 name: harness-setup
-description: AIエージェントが開発に入る前の共有harness（AGENTS.md、rules/*.md、constitution、MCP/CLI利用ガイド、検証コマンドの単一入口）を、境界・理由・代替付きで最小構成に設計または刈り込む。Use when 新規リポジトリや大型機能群でAIエージェント開発を始めるとき、harnessが存在しないか全面的に作り直すとき、AGENTS.md/CLAUDE.mdを新しく書く・肥大化を全面的に刈り込むとき、MCPサーバーの追加可否を判断するとき。Don't use for 個別機能の仕様策定（spec-interviewer）、単発のバグ修正、エージェントが繰り返す誤りや出荷後・障害後の教訓の還元（harness-learn-and-ops）、エディタや個人プロンプトの好みの統一。
+description: 【Agentic Delivery】AIエージェントが開発に入る前の共有harness（AGENTS.md、rules/*.md、constitution、MCP/CLI利用ガイド、検証コマンドの単一入口）を、境界・理由・代替付きで最小構成に設計または刈り込む。Use when 新規リポジトリや大型機能群でAIエージェント開発を始めるとき、harnessが存在しないか全面的に作り直すとき、AGENTS.md/CLAUDE.mdを新しく書く・肥大化を全面的に刈り込むとき、MCPサーバーの追加可否を判断するとき。Don't use for 個別機能の仕様策定（spec-interviewer）、単発のバグ修正、エージェントが繰り返す誤りや出荷後・障害後の教訓の還元（harness-learn-and-ops）、エディタや個人プロンプトの好みの統一。
 ---
 
 # Harness Setup

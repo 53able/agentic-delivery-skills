@@ -1,6 +1,6 @@
 ---
 name: safe-release-and-sre
-description: 本番リリース前に、既定offのfeature flag・段階ロールアウト・expand-and-contractによるスキーマ移行・冪等性・ロールバック手順を点検し、リリース後に異常が出たらログ・メトリクス・トレースから根本原因の仮説を立て、再現テスト付きの修正PRを下書きする。Use when DBマイグレーションやスキーマ変更を含む変更をデプロイするとき、canaryや段階ロールアウトを計画するとき、デプロイ後にSLO超過・エラー増加・アラートが出たとき、障害のRCAやタイムラインを書くとき。Don't use for ローカル開発中のテスト失敗（task-executor-handoff）、PRのコードレビュー（adversarial-review-gate）、監視基盤そのものの新規構築、本番への直接書き込みや無承認のロールバック実行。
+description: 【Agentic Delivery】本番リリース前に、既定offのfeature flag・段階ロールアウト・expand-and-contractによるスキーマ移行・冪等性・ロールバック手順を点検し、リリース後に異常が出たらログ・メトリクス・トレースから根本原因の仮説を立て、再現テスト付きの修正PRを下書きする。Use when DBマイグレーションやスキーマ変更を含む変更をデプロイするとき、canaryや段階ロールアウトを計画するとき、デプロイ後にSLO超過・エラー増加・アラートが出たとき、障害のRCAやタイムラインを書くとき。Don't use for ローカル開発中のテスト失敗（task-executor-handoff）、PRのコードレビュー（adversarial-review-gate）、監視基盤そのものの新規構築、本番への直接書き込みや無承認のロールバック実行。
 ---
 
 # Safe Release & SRE

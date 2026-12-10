@@ -1,6 +1,6 @@
 ---
 name: task-executor-handoff
-description: 承認済みのspec/plan/tasksに沿って実装し、テストと単一入口の検証をグリーンにし、停止条件に当たれば止まって質問し、セッションを跨ぐときはHANDOFF.mdで状態を引き継ぐ。一括実装かタスク単位セッションかの選択、並列エージェントとworktreeの運用、無人反復ループの安全装置も扱う。Use when 承認済みのplan/tasksに沿って実装するとき、長い作業でコンテキストが埋まりそうなとき、別セッションや別エージェントへ作業を引き継ぐ・引き継がれたとき、複数タスクを並列エージェントで進めたいとき。Don't use for 仕様や計画がまだ無い作業（spec-interviewer/plan-and-decomposeへ）、PRのレビュー（adversarial-review-gateへ）、夜間の保守エージェントの設計（harness-learn-and-opsへ）。
+description: 【Agentic Delivery】承認済みのspec/plan/tasksに沿って実装し、テストと単一入口の検証をグリーンにし、停止条件に当たれば止まって質問し、セッションを跨ぐときはHANDOFF.mdで状態を引き継ぐ。一括実装かタスク単位セッションかの選択、並列エージェントとworktreeの運用、無人反復ループの安全装置も扱う。Use when 承認済みのplan/tasksに沿って実装するとき、長い作業でコンテキストが埋まりそうなとき、別セッションや別エージェントへ作業を引き継ぐ・引き継がれたとき、複数タスクを並列エージェントで進めたいとき。Don't use for 仕様や計画がまだ無い作業（spec-interviewer/plan-and-decomposeへ）、PRのレビュー（adversarial-review-gateへ）、夜間の保守エージェントの設計（harness-learn-and-opsへ）。
 ---
 
 # Task Executor & Handoff

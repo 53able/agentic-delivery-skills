@@ -1,6 +1,6 @@
 ---
 name: plan-and-decompose
-description: 承認済みspec.mdから、実装コードを書かずにplan.md（Approach・Trade-Offs・Files Affected・Sequencing）とtasks.md（1セッションで終わり二値で判定できるDone when付きのタスク）を作り、規模に応じて手順の重さと並列化の可否を決める。Use when spec合意後に実装を始める前、受け入れ条件が明確なチケットを計画に落とすとき（spec.mdが無ければ最小形で起こしてから）、作業を複数セッションや複数エージェントに分けたいとき、タスクが大きすぎてエージェントが迷走しているとき、計画レビューを依頼されたとき。Don't use for 仕様がまだ曖昧な段階（spec-interviewerへ）、Trivialな1ファイル修正、タスクの実装そのもの（task-executor-handoffへ）。
+description: 【Agentic Delivery】承認済みspec.mdから、実装コードを書かずにplan.md（Approach・Trade-Offs・Files Affected・Sequencing）とtasks.md（1セッションで終わり二値で判定できるDone when付きのタスク）を作り、規模に応じて手順の重さと並列化の可否を決める。Use when spec合意後に実装を始める前、受け入れ条件が明確なチケットを計画に落とすとき（spec.mdが無ければ最小形で起こしてから）、作業を複数セッションや複数エージェントに分けたいとき、タスクが大きすぎてエージェントが迷走しているとき、計画レビューを依頼されたとき。Don't use for 仕様がまだ曖昧な段階（spec-interviewerへ）、Trivialな1ファイル修正、タスクの実装そのもの（task-executor-handoffへ）。
 ---
 
 # Plan and Decompose

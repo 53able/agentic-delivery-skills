@@ -1,6 +1,6 @@
 ---
 name: spec-interviewer
-description: 曖昧な要望やチケットを、エージェント側から質問して地雷を潰し、Goal・Constraints・Acceptance Criteria・Out of Scopeを備えた検証可能なspec.mdにする。受け入れ条件を書けない場合は使い捨てspikeの計画に切り替える。Use when 新しい機能・ストーリー・チケットに着手するとき、1行の要望から実装を頼まれたとき、30分を超えるエージェント作業や公開インターフェース・共有インフラ・金銭・認証・データに触れる変更の前、既存コードの振る舞いを仕様として起こしたいとき。Don't use for 自明な1ファイル修正やtypo、受け入れ条件がすでに明確なチケット（plan-and-decomposeへ）、PRD全体やロードマップの策定。
+description: 【Agentic Delivery】曖昧な要望やチケットを、エージェント側から質問して地雷を潰し、Goal・Constraints・Acceptance Criteria・Out of Scopeを備えた検証可能なspec.mdにする。受け入れ条件を書けない場合は使い捨てspikeの計画に切り替える。Use when 新しい機能・ストーリー・チケットに着手するとき、1行の要望から実装を頼まれたとき、30分を超えるエージェント作業や公開インターフェース・共有インフラ・金銭・認証・データに触れる変更の前、既存コードの振る舞いを仕様として起こしたいとき。Don't use for 自明な1ファイル修正やtypo、受け入れ条件がすでに明確なチケット（plan-and-decomposeへ）、PRD全体やロードマップの策定。
 ---
 
 # Spec Interviewer

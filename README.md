@@ -55,6 +55,7 @@ npx skills add 53able/agentic-delivery-skills --list
 使い方：
 - 自動：依頼内容が各スキルの description に合えば、エージェントが自分で読み込む。
 - 明示：Codex は `$spec-interviewer` のように `$` で、Claude Code は `/spec-interviewer` で呼ぶ。
+- 見分け方：Codex のスキル一覧では表示名が `Agentic Delivery: …`、Claude Code の `/` メニューでは説明文の先頭が `【Agentic Delivery】` になる。
 
 ### プラグインとして入れる（名前空間付き）
 

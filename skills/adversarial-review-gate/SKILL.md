@@ -1,6 +1,6 @@
 ---
 name: adversarial-review-gate
-description: 決定的ゲート（lint・型・テスト等）がグリーンになったdiffを、実装の記憶を持たない別セッションの敵対的レビュアーとして、spec受け入れ基準・設計適合・境界違反・セキュリティ・過去インシデントの再発に照らして検査し、blocker/warning/nitとAPPROVE/REQUEST_CHANGESを出す。人間に回すべき変更の振り分けも行う。Use when PRやdiffを人間が読む前に一次レビューしたいとき、エージェントが書いたコードを検証したいとき、自分が書いたコードのセルフレビューを頼まれたとき、マージ前のリスク判定や人間レビューの要否を決めたいとき。Don't use for CIの決定的チェックの代替、仕様や計画のレビュー（spec-interviewer/plan-and-decompose）、デプロイ後の障害調査（safe-release-and-sre）。
+description: 【Agentic Delivery】決定的ゲート（lint・型・テスト等）がグリーンになったdiffを、実装の記憶を持たない別セッションの敵対的レビュアーとして、spec受け入れ基準・設計適合・境界違反・セキュリティ・過去インシデントの再発に照らして検査し、blocker/warning/nitとAPPROVE/REQUEST_CHANGESを出す。人間に回すべき変更の振り分けも行う。Use when PRやdiffを人間が読む前に一次レビューしたいとき、エージェントが書いたコードを検証したいとき、自分が書いたコードのセルフレビューを頼まれたとき、マージ前のリスク判定や人間レビューの要否を決めたいとき。Don't use for CIの決定的チェックの代替、仕様や計画のレビュー（spec-interviewer/plan-and-decompose）、デプロイ後の障害調査（safe-release-and-sre）。
 ---
 
 # Adversarial Review Gate
