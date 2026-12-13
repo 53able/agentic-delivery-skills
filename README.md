@@ -25,7 +25,7 @@ AIエージェントと開発するためのエージェントスキル7個。[A
 
 ## スキル間で共有するファイル
 
-![共有ファイルの多くは作られてから最後の harness-learn-and-ops まで読まれ続けるのでコミットする。spec.md は spec-interviewer が作り、plan・executor・review-gate・learn が読む。plan.md と tasks.md は plan-and-decompose が作り、以降の4スキルが読む。review-items は harness-setup が空で作り、review-gate が読み、learn が追記する。spike ブランチだけは spec-interviewer の中で終わり、結果を spec.md に移してコミットせずに削除する。HANDOFF は learn が読んだ後に削除する。](docs/diagrams/shared-files.svg)
+![共有ファイルの多くは作られてから最後の harness-learn-and-ops まで読まれ続けるのでコミットする。spec.md は spec-interviewer が作り、plan・executor・review-gate・learn が読む。plan.md と tasks.md は plan-and-decompose が作り、以降の4スキルが読む。review-items は harness-setup が空で作り、review-gate が読み、learn が追記する。spike ブランチだけは spec-interviewer の中で終わり、結果を spec.md に移してコミットせずに削除する。HANDOFF は learn が読んだ後に削除する（推奨）。](docs/diagrams/shared-files.svg)
 
 | ファイル | 作る | 読む・更新する | コミット |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ AIエージェントと開発するためのエージェントスキル7個。[A
 | specs/NNN/spec.md | spec-interviewer | plan, executor, review-gate, learn | する。機能を変える PR では spec の更新を同じ PR に含める |
 | plan.md `## Feature flag`, tasks.md | plan-and-decompose | executor, review-gate, safe-release, learn | する |
 | specs/NNN/implementation_notes.md | executor | executor（再開時）, learn | する |
-| specs/NNN/HANDOFF-<task>.md `Stopped by` | executor | executor（再開時）, learn | する。learn が読んだ後に消す |
+| specs/NNN/HANDOFF-<task>.md `Stopped by` | executor | executor（再開時）, learn | する。learn が読んだ後に消す（推奨。スキル本文には削除の定めがない） |
 | docs/review-items.md | harness-setup（空） | review-gate が読む / learn が追記 | する |
 | `spike/<topic>` ブランチ | spec-interviewer | — | しない。分かったことを spec.md の Spike findings に移して削除する |
 

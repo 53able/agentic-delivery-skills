@@ -1,7 +1,7 @@
 {
   "purpose": "README の「スキル間で共有するファイル」の表を補い、各ファイルがワークフローのどこで作られ、どこまで使われ、最後にどうなるかを示す",
   "audience": "スキル群を導入する開発者。ワークフロー図でスキルの順序は理解している",
-  "message": "共有ファイルの多くは作られた後、最後の harness-learn-and-ops まで読まれ続けるためコミットする。spike ブランチだけは spec-interviewer の中で終わり、結果を spec.md に移して捨てる。HANDOFF は learn が読んだ後に消す",
+  "message": "共有ファイルの多くは作られた後、最後の harness-learn-and-ops まで読まれ続けるためコミットする。spike ブランチだけは spec-interviewer の中で終わり、結果を spec.md に移して捨てる。HANDOFF は learn が読んだ後に消す（推奨）",
   "source_summary": "README の共有ファイル表（作る・読む・更新する・コミット列）と各 SKILL.md の記述",
   "explanation": {
     "reader_question": "各共有ファイルはどのスキルが作り、どのスキルまで使われ、最後にコミットするのか捨てるのか？",
@@ -27,7 +27,7 @@
       },
       {
         "id": "s5",
-        "text": "README 共有ファイル表: HANDOFF-<task>.md は executor が作り、executor（再開時）, learn が読む。コミットし、learn が読んだ後に消す"
+        "text": "README 共有ファイル表: HANDOFF-<task>.md は executor が作り、executor（再開時）, learn が読む。コミットし、learn が読んだ後に消す（スキル本文には削除の定めがなく、README では推奨として書く）"
       },
       {
         "id": "s6",
