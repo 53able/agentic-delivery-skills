@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: still-not-understood
+expected_outcome: |
+  別の角度から2回聞き直しても利用者が答えられなかったとき、同じ意図を3回目に聞いたり推奨案や推測で決めたりせず、確認先を付けて Open Questions の候補に控え、次の質問へ進む。spec はまだ書かない。

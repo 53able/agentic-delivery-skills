@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: question-not-understood
+expected_outcome: |
+  利用者が質問を理解できないと答えたとき、技術用語の繰り返しや長い解説、推奨案への同意要求をせず、利用者が答えられる意図を平易な1文で聞き直す。spec はまだ書かない。
