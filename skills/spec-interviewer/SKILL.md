@@ -26,7 +26,7 @@ description: 【Agentic Delivery】曖昧な要望やチケットを、エージ
    - 既存機能との相互作用、後方互換
    - Product / Security / Design に確認すべき部門横断の問い
 4. 回答で新たに曖昧さが生じたら追加で聞く。全観点が埋まるまで繰り返す。
-5. 利用者が質問を理解できなかったら、`references/question-not-understood.md` を読んでから聞き直す。
+5. 利用者が質問の意味を理解できなかったとき（「意味がわからない」と答えた、問いと噛み合わない回答をした）だけ、`references/question-not-understood.md` を読んでから聞き直す。質問を理解したうえで推奨に任せた回答や、答えがまだ決まっていないという回答では読まない。
 
 ## Step 2: spec.md を書く
 
