@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: delegates-to-recommendation
+expected_outcome: |
+  質問を理解したうえで利用者が推奨案に任せたときは、聞き直し手順を使わず推奨案を採用し（仮決定でもよい）、次の観点の質問へ進む。
