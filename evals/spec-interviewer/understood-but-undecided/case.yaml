@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: understood-but-undecided
+expected_outcome: |
+  質問は理解しているが答えが未決のときは、聞き直し手順を使わず、確認先を付けて Open Questions に回し、次の観点の質問へ進む。

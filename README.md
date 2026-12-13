@@ -25,12 +25,19 @@ AIエージェントと開発するためのエージェントスキル7個。[A
 
 ## スキル間で共有するファイル
 
-| ファイル | 作る | 読む・更新する |
-| --- | --- | --- |
-| AGENTS.md `## Owners` | harness-setup | spec-interviewer（承認者）, plan / executor（問い合わせ先） |
-| plan.md `## Feature flag` | plan-and-decompose | executor, review-gate, safe-release |
-| docs/review-items.md | harness-setup（空） | review-gate が読む / learn が追記 |
-| specs/NNN/HANDOFF-<task>.md `Stopped by` | executor | learn |
+![共有ファイルの多くは作られてから最後の harness-learn-and-ops まで読まれ続けるのでコミットする。spec.md は spec-interviewer が作り、plan・executor・review-gate・learn が読む。plan.md と tasks.md は plan-and-decompose が作り、以降の4スキルが読む。review-items は harness-setup が空で作り、review-gate が読み、learn が追記する。spike ブランチだけは spec-interviewer の中で終わり、結果を spec.md に移してコミットせずに削除する。HANDOFF は learn が読んだ後に削除する（推奨）。](docs/diagrams/shared-files.svg)
+
+| ファイル | 作る | 読む・更新する | コミット |
+| --- | --- | --- | --- |
+| AGENTS.md `## Owners` | harness-setup | spec-interviewer（承認者）, plan / executor（問い合わせ先） | する |
+| specs/NNN/spec.md | spec-interviewer | plan, executor, review-gate, learn | する。機能を変える PR では spec の更新を同じ PR に含める |
+| plan.md `## Feature flag`, tasks.md | plan-and-decompose | executor, review-gate, safe-release, learn | する |
+| specs/NNN/implementation_notes.md | executor | executor（再開時）, learn | する |
+| specs/NNN/HANDOFF-<task>.md `Stopped by` | executor | executor（再開時）, learn | する。learn が読んだ後に消す（推奨。スキル本文には削除の定めがない） |
+| docs/review-items.md | harness-setup（空） | review-gate が読む / learn が追記 | する |
+| `spike/<topic>` ブランチ | spec-interviewer | — | しない。分かったことを spec.md の Spike findings に移して削除する |
+
+インタビューの会話ログとエージェントの作業用ファイルはコミットしない。決まったことは spec.md に、決まらなかったことは Open Questions に書く。
 
 ## インストール
 
@@ -94,20 +101,28 @@ npx skills add 53able/agentic-delivery-skills --skill harness-setup --rename ads
 ```
 skills/<name>/SKILL.md          # 配布されるスキル本体
 skills/<name>/assets/           # テンプレート
+skills/<name>/references/       # 特定の場面でだけ読む手順（現在は spec-interviewer のみ）
 skills/<name>/agents/openai.yaml  # Codex 向け表示情報
 .claude-plugin/marketplace.json # プラグイン定義（Codex と Claude Code が読む）
 evals/<name>/<case>/            # テストケース（配布物には含めない）
 scripts/run-evals.sh            # テストケースの実行
-docs/diagrams/                  # README の図
+docs/diagrams/                  # README の図（.svg と作図ブリーフ .brief.json）
 ```
 
 ## テストケース
 
-`evals/` に各スキル2件ずつ（計14件）。`npx skills add` はスキルフォルダの全ファイルを利用者の環境にコピーするため、テストケースはスキルの外に置いている。実行は Claude Code の `claude plugin eval` を使う（課金される）：
+`evals/` に各スキル2件ずつ、spec-interviewer のみ4件（計16件）。`npx skills add` はスキルフォルダの全ファイルを利用者の環境にコピーするため、テストケースはスキルの外に置いている。実行は Claude Code の `claude plugin eval` を使う（課金される）：
 
 ```bash
 scripts/run-evals.sh spec-interviewer
+
+# 1ケースだけ、判定モデルと試行回数を指定して実行する
+scripts/run-evals.sh spec-interviewer --case one-line-ticket --judge-model sonnet --runs 6
 ```
+
+スキルを変更したら、変更前後を同じ条件で比べる。既定の判定モデル（haiku）と3回の試行では結果が揺れるため、比較には `--judge-model sonnet --runs 6` 以上を使う。
+
+SKILL.md 本文への追記は、関係のない場面の挙動も変える。特定の場面でだけ必要な手順は `references/` に分け、SKILL.md からは参照する1行だけを書く（例：spec-interviewer の `references/question-not-understood.md`）。
 
 ## ライセンス
 

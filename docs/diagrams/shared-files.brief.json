@@ -1,0 +1,439 @@
+{
+  "purpose": "README の「スキル間で共有するファイル」の表を補い、各ファイルがワークフローのどこで作られ、どこまで使われ、最後にどうなるかを示す",
+  "audience": "スキル群を導入する開発者。ワークフロー図でスキルの順序は理解している",
+  "message": "共有ファイルの多くは作られた後、最後の harness-learn-and-ops まで読まれ続けるためコミットする。spike ブランチだけは spec-interviewer の中で終わり、結果を spec.md に移して捨てる。HANDOFF は learn が読んだ後に消す（推奨）",
+  "source_summary": "README の共有ファイル表（作る・読む・更新する・コミット列）と各 SKILL.md の記述",
+  "explanation": {
+    "reader_question": "各共有ファイルはどのスキルが作り、どのスキルまで使われ、最後にコミットするのか捨てるのか？",
+    "understanding_gap": "表では行ごとに作り手と読み手は引けるが、ワークフロー上でファイルが生きている範囲と、捨てるファイルがどこで終わるかが読み取れない",
+    "visual_strategy": "横軸にスキルを使う順に並べ、ファイルごとに作る位置から最後に読まれる位置まで1本の線を引く。作る・読む・追記を形の違う印で、コミットしないものを破線で区別し、行末に最後の扱いを書く",
+    "output_format": "svg",
+    "source_basis": [
+      {
+        "id": "s1",
+        "text": "README 共有ファイル表: AGENTS.md ## Owners は harness-setup が作り、spec-interviewer（承認者）、plan / executor（問い合わせ先）が読む。コミットする"
+      },
+      {
+        "id": "s2",
+        "text": "README 共有ファイル表: specs/NNN/spec.md は spec-interviewer が作り、plan, executor, review-gate, learn が読む。コミットし、機能を変える PR では同じ PR に含める"
+      },
+      {
+        "id": "s3",
+        "text": "README 共有ファイル表: plan.md・tasks.md は plan-and-decompose が作り、executor, review-gate, safe-release, learn が読む。コミットする"
+      },
+      {
+        "id": "s4",
+        "text": "README 共有ファイル表: implementation_notes.md は executor が作り、executor（再開時）, learn が読む。コミットする"
+      },
+      {
+        "id": "s5",
+        "text": "README 共有ファイル表: HANDOFF-<task>.md は executor が作り、executor（再開時）, learn が読む。コミットし、learn が読んだ後に消す（スキル本文には削除の定めがなく、README では推奨として書く）"
+      },
+      {
+        "id": "s6",
+        "text": "README 共有ファイル表: docs/review-items.md は harness-setup が空で作り、review-gate が読み、learn が追記する。コミットする"
+      },
+      {
+        "id": "s7",
+        "text": "spec-interviewer SKILL.md Step 4: spike/<topic> ブランチの結果を spec.md の Spike findings に移し、ブランチは削除する。README 表ではコミットしない"
+      },
+      {
+        "id": "s8",
+        "text": "README ワークフロー: harness-setup → spec-interviewer → plan-and-decompose → task-executor-handoff → adversarial-review-gate → safe-release-and-sre → harness-learn-and-ops の順に使う"
+      }
+    ],
+    "claim_visual_map": [
+      {
+        "claim": "スキルは左から使う順に並ぶ",
+        "source_ids": [
+          "s8"
+        ],
+        "element_ids": [
+          "k1",
+          "k2",
+          "k3",
+          "k4",
+          "k5",
+          "k6",
+          "k7"
+        ]
+      },
+      {
+        "claim": "Owners は harness-setup が作り、spec・plan・executor が読む",
+        "source_ids": [
+          "s1"
+        ],
+        "element_ids": [
+          "f1",
+          "k1",
+          "k2",
+          "k3",
+          "k4"
+        ]
+      },
+      {
+        "claim": "review-items は harness-setup が作り、review-gate が読み、learn が追記する",
+        "source_ids": [
+          "s6"
+        ],
+        "element_ids": [
+          "f2",
+          "k1",
+          "k5",
+          "k7"
+        ]
+      },
+      {
+        "claim": "spec.md は spec-interviewer が作り、learn まで読まれる",
+        "source_ids": [
+          "s2"
+        ],
+        "element_ids": [
+          "f3",
+          "k2",
+          "k3",
+          "k4",
+          "k5",
+          "k7"
+        ]
+      },
+      {
+        "claim": "spike は spec-interviewer の中で終わり、結果を spec.md に移して削除する",
+        "source_ids": [
+          "s7"
+        ],
+        "element_ids": [
+          "f4",
+          "f3",
+          "k2"
+        ]
+      },
+      {
+        "claim": "plan.md・tasks.md は plan-and-decompose が作り、learn まで読まれる",
+        "source_ids": [
+          "s3"
+        ],
+        "element_ids": [
+          "f5",
+          "k3",
+          "k4",
+          "k5",
+          "k6",
+          "k7"
+        ]
+      },
+      {
+        "claim": "implementation_notes は executor が作り learn が読む",
+        "source_ids": [
+          "s4"
+        ],
+        "element_ids": [
+          "f6",
+          "k4",
+          "k7"
+        ]
+      },
+      {
+        "claim": "HANDOFF は executor が作り learn が読み、その後に消す",
+        "source_ids": [
+          "s5"
+        ],
+        "element_ids": [
+          "f7",
+          "k4",
+          "k7"
+        ]
+      }
+    ]
+  },
+  "elements": [
+    {
+      "id": "k1",
+      "label": "harness-setup",
+      "type": "process",
+      "priority": "secondary"
+    },
+    {
+      "id": "k2",
+      "label": "spec-interviewer",
+      "type": "process",
+      "priority": "secondary"
+    },
+    {
+      "id": "k3",
+      "label": "plan-and-decompose",
+      "type": "process",
+      "priority": "secondary"
+    },
+    {
+      "id": "k4",
+      "label": "task-executor-handoff",
+      "type": "process",
+      "priority": "secondary"
+    },
+    {
+      "id": "k5",
+      "label": "adversarial-review-gate",
+      "type": "process",
+      "priority": "secondary"
+    },
+    {
+      "id": "k6",
+      "label": "safe-release-and-sre",
+      "type": "process",
+      "priority": "secondary"
+    },
+    {
+      "id": "k7",
+      "label": "harness-learn-and-ops",
+      "type": "process",
+      "priority": "secondary"
+    },
+    {
+      "id": "f1",
+      "label": "AGENTS.md ## Owners",
+      "type": "artifact",
+      "priority": "primary"
+    },
+    {
+      "id": "f2",
+      "label": "docs/review-items.md",
+      "type": "artifact",
+      "priority": "primary"
+    },
+    {
+      "id": "f3",
+      "label": "specs/NNN/spec.md",
+      "type": "artifact",
+      "priority": "primary"
+    },
+    {
+      "id": "f4",
+      "label": "spike/<topic> ブランチ",
+      "type": "artifact",
+      "priority": "primary"
+    },
+    {
+      "id": "f5",
+      "label": "plan.md・tasks.md",
+      "type": "artifact",
+      "priority": "primary"
+    },
+    {
+      "id": "f6",
+      "label": "implementation_notes.md",
+      "type": "artifact",
+      "priority": "primary"
+    },
+    {
+      "id": "f7",
+      "label": "HANDOFF-<task>.md",
+      "type": "artifact",
+      "priority": "primary"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "k1",
+      "to": "f1",
+      "verb": "作る",
+      "direction": "one-way",
+      "kind": "flow"
+    },
+    {
+      "from": "f1",
+      "to": "k2",
+      "verb": "読む",
+      "direction": "one-way",
+      "kind": "depend"
+    },
+    {
+      "from": "f1",
+      "to": "k3",
+      "verb": "読む",
+      "direction": "one-way",
+      "kind": "depend"
+    },
+    {
+      "from": "f1",
+      "to": "k4",
+      "verb": "読む",
+      "direction": "one-way",
+      "kind": "depend"
+    },
+    {
+      "from": "k1",
+      "to": "f2",
+      "verb": "作る（空）",
+      "direction": "one-way",
+      "kind": "flow"
+    },
+    {
+      "from": "f2",
+      "to": "k5",
+      "verb": "読む",
+      "direction": "one-way",
+      "kind": "depend"
+    },
+    {
+      "from": "k7",
+      "to": "f2",
+      "verb": "追記する",
+      "direction": "one-way",
+      "kind": "flow"
+    },
+    {
+      "from": "k2",
+      "to": "f3",
+      "verb": "作る",
+      "direction": "one-way",
+      "kind": "flow"
+    },
+    {
+      "from": "f3",
+      "to": "k3",
+      "verb": "読む",
+      "direction": "one-way",
+      "kind": "depend"
+    },
+    {
+      "from": "f3",
+      "to": "k4",
+      "verb": "読む",
+      "direction": "one-way",
+      "kind": "depend"
+    },
+    {
+      "from": "f3",
+      "to": "k5",
+      "verb": "読む",
+      "direction": "one-way",
+      "kind": "depend"
+    },
+    {
+      "from": "f3",
+      "to": "k7",
+      "verb": "読む",
+      "direction": "one-way",
+      "kind": "depend"
+    },
+    {
+      "from": "k2",
+      "to": "f4",
+      "verb": "作る",
+      "direction": "one-way",
+      "kind": "flow"
+    },
+    {
+      "from": "f4",
+      "to": "f3",
+      "verb": "結果を移す",
+      "direction": "one-way",
+      "kind": "flow"
+    },
+    {
+      "from": "k3",
+      "to": "f5",
+      "verb": "作る",
+      "direction": "one-way",
+      "kind": "flow"
+    },
+    {
+      "from": "f5",
+      "to": "k4",
+      "verb": "読む",
+      "direction": "one-way",
+      "kind": "depend"
+    },
+    {
+      "from": "f5",
+      "to": "k5",
+      "verb": "読む",
+      "direction": "one-way",
+      "kind": "depend"
+    },
+    {
+      "from": "f5",
+      "to": "k6",
+      "verb": "読む",
+      "direction": "one-way",
+      "kind": "depend"
+    },
+    {
+      "from": "f5",
+      "to": "k7",
+      "verb": "読む",
+      "direction": "one-way",
+      "kind": "depend"
+    },
+    {
+      "from": "k4",
+      "to": "f6",
+      "verb": "作る",
+      "direction": "one-way",
+      "kind": "flow"
+    },
+    {
+      "from": "f6",
+      "to": "k7",
+      "verb": "読む",
+      "direction": "one-way",
+      "kind": "depend"
+    },
+    {
+      "from": "k4",
+      "to": "f7",
+      "verb": "作る",
+      "direction": "one-way",
+      "kind": "flow"
+    },
+    {
+      "from": "f7",
+      "to": "k7",
+      "verb": "読む",
+      "direction": "one-way",
+      "kind": "depend"
+    }
+  ],
+  "groups": [
+    {
+      "label": "スキル（使う順）",
+      "element_ids": [
+        "k1",
+        "k2",
+        "k3",
+        "k4",
+        "k5",
+        "k6",
+        "k7"
+      ]
+    },
+    {
+      "label": "共有ファイル",
+      "element_ids": [
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f5",
+        "f6",
+        "f7"
+      ]
+    }
+  ],
+  "candidate_patterns": [
+    "タイムライン（ファイルごとの生存区間）",
+    "二部グラフ（スキル↔ファイルの矢印）"
+  ],
+  "selected_pattern": "タイムライン（ファイルごとの生存区間）。二部グラフは矢印が23本になり交差で読めない。生存区間なら1ファイル1本の線と印で同じ関係を示せ、最後の扱いも行末に置ける",
+  "style_rules": {
+    "shape_semantics": "黒丸=作る、白丸=読む、菱形=追記する。スキル名は列見出し、ファイル名は行見出し",
+    "color_semantics": "線は青=コミットする、灰の破線=コミットしない。色だけでなく線種と行末の文言でも区別する",
+    "line_semantics": "横線はそのファイルが作られてから最後に読まれるまでの範囲。曲線の矢印は spike の結果を spec.md に移すこと",
+    "font_weight_rules": "見出しは太字、それ以外は通常"
+  },
+  "open_questions": [
+    "executor が再開時に自分の notes / HANDOFF を読むことは同じ列なので印を分けず、注記で示す",
+    "コミット方針は README で推奨として書いたもので、HANDOFF の削除時期はスキル本文に明記がない"
+  ]
+}

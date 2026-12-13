@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 550" width="1340" height="550" role="img" aria-labelledby="t d" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif">
+<title id="t">スキル間で共有するファイル：作る位置・使われる範囲・最後の扱い</title>
+<desc id="d">横軸は harness-setup から harness-learn-and-ops までスキルを使う順。AGENTS.md の Owners は harness-setup が作り、spec-interviewer、plan-and-decompose、task-executor-handoff が読む。docs/review-items.md は harness-setup が空で作り、adversarial-review-gate が読み、harness-learn-and-ops が追記する。specs/NNN/spec.md は spec-interviewer が作り、plan-and-decompose、task-executor-handoff、adversarial-review-gate、harness-learn-and-ops が読む。spike ブランチは spec-interviewer の中で作られて終わり、結果を spec.md に移してコミットせずに削除する。plan.md と tasks.md は plan-and-decompose が作り、以降の4スキルが読む。implementation_notes.md と HANDOFF は task-executor-handoff が作り、harness-learn-and-ops が読む。HANDOFF は learn が読んだ後に削除し（推奨）、それ以外はコミットする。</desc>
+<style>
+.bg{fill:#fff}.title{fill:#1f2933;font-size:19px;font-weight:700}.legend{fill:#374151;font-size:14px}
+.head{fill:#14325f;font-size:13px;font-weight:700}.grid{stroke:#e3e7ee;stroke-width:1}
+.order{stroke:#9aa4b2;stroke-width:1.2;fill:none}.order-text{fill:#5b6573;font-size:13px}
+.file{fill:#1f2933;font-size:15px;font-weight:700}.status{fill:#374151;font-size:14px}.status-drop{fill:#8a3b12;font-size:14px}
+.live{stroke:#2f5fb3;stroke-width:3}.drop{stroke:#8b95a3;stroke-width:2.5;stroke-dasharray:6 4}
+.mk-make{fill:#2f5fb3;stroke:#2f5fb3;stroke-width:2}.mk-read{fill:#fff;stroke:#2f5fb3;stroke-width:2}.mk-add{fill:#2f5fb3;stroke:#2f5fb3;stroke-width:1.5}
+.mk-make-drop{fill:#8b95a3;stroke:#8b95a3;stroke-width:2}.del{stroke:#b4461a;stroke-width:2.5;stroke-linecap:round}
+.move{stroke:#8b95a3;stroke-width:1.5;fill:none}.move-text{fill:#5b6573;font-size:12px}.ah{fill:#8b95a3}.ah-o{fill:#9aa4b2}
+.note{fill:#5b6573;font-size:13px}
+@media (prefers-color-scheme: dark){
+.bg{fill:#14171c}.title{fill:#e6e9ee}.legend{fill:#d1d5db}.head{fill:#dce7fb}.grid{stroke:#2a2f37}
+.order{stroke:#6b7280}.order-text{fill:#9aa4b2}.file{fill:#e6e9ee}.status{fill:#d1d5db}.status-drop{fill:#f0b08a}
+.live{stroke:#7aa2e8}.drop{stroke:#8b95a3}.mk-make{fill:#7aa2e8;stroke:#7aa2e8}.mk-read{fill:#14171c;stroke:#7aa2e8}.mk-add{fill:#7aa2e8;stroke:#7aa2e8}
+.move-text{fill:#9aa4b2}.note{fill:#9aa4b2}.del{stroke:#f0905a}}
+</style>
+<defs><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-o"/></marker></defs>
+<rect class="bg" width="1340" height="550"/>
+<text class="title" x="20" y="30">スキル間で共有するファイル：どこで作られ、どこまで使われ、最後にどうなるか</text>
+<g id="legend"><circle class="mk-make" cx="26" cy="54" r="6"/><text class="legend" x="38" y="58">作る</text><circle class="mk-read" cx="100" cy="54" r="6"/><text class="legend" x="114" y="58">読む</text><path class="mk-add" d="M176 47L183 54L176 61L169 54z"/><text class="legend" x="190" y="58">追記する</text><line class="live" x1="270" y1="54" x2="310" y2="54"/><text class="legend" x="318" y="58">使われる範囲（コミットする）</text><line class="drop" x1="540" y1="54" x2="580" y2="54"/><text class="legend" x="588" y="58">コミットしない</text><path class="del" d="M704 48L716 60M716 48L704 60"/><text class="legend" x="724" y="58">削除する</text></g>
+<g id="k1"><text class="head" x="304" y="96" text-anchor="middle">harness-</text><text class="head" x="304" y="112" text-anchor="middle">setup</text></g>
+<line class="grid" x1="304" y1="140" x2="304" y2="492"/>
+<g id="k2"><text class="head" x="412" y="96" text-anchor="middle">spec-</text><text class="head" x="412" y="112" text-anchor="middle">interviewer</text></g>
+<line class="grid" x1="412" y1="140" x2="412" y2="492"/>
+<g id="k3"><text class="head" x="520" y="96" text-anchor="middle">plan-and-</text><text class="head" x="520" y="112" text-anchor="middle">decompose</text></g>
+<line class="grid" x1="520" y1="140" x2="520" y2="492"/>
+<g id="k4"><text class="head" x="628" y="96" text-anchor="middle">task-executor-</text><text class="head" x="628" y="112" text-anchor="middle">handoff</text></g>
+<line class="grid" x1="628" y1="140" x2="628" y2="492"/>
+<g id="k5"><text class="head" x="736" y="96" text-anchor="middle">adversarial-</text><text class="head" x="736" y="112" text-anchor="middle">review-gate</text></g>
+<line class="grid" x1="736" y1="140" x2="736" y2="492"/>
+<g id="k6"><text class="head" x="844" y="96" text-anchor="middle">safe-release-</text><text class="head" x="844" y="112" text-anchor="middle">and-sre</text></g>
+<line class="grid" x1="844" y1="140" x2="844" y2="492"/>
+<g id="k7"><text class="head" x="952" y="96" text-anchor="middle">harness-learn-</text><text class="head" x="952" y="112" text-anchor="middle">and-ops</text></g>
+<line class="grid" x1="952" y1="140" x2="952" y2="492"/>
+<path class="order" d="M274 126H982" marker-end="url(#ao)"/><text class="order-text" x="20" y="130">スキルを使う順 →</text>
+<text class="order-text" x="1028" y="112">最後の扱い</text>
+<g id="f1">
+<text class="file" x="20" y="175">AGENTS.md ## Owners</text>
+<line class="live" x1="304" y1="170" x2="628" y2="170"/>
+<circle class="mk-make" cx="304" cy="170" r="7"/>
+<circle class="mk-read" cx="412" cy="170" r="7"/>
+<circle class="mk-read" cx="520" cy="170" r="7"/>
+<circle class="mk-read" cx="628" cy="170" r="7"/>
+<text class="status" x="1028" y="175">コミット</text>
+</g>
+<g id="f2">
+<text class="file" x="20" y="225">docs/review-items.md</text>
+<line class="live" x1="304" y1="220" x2="952" y2="220"/>
+<circle class="mk-make" cx="304" cy="220" r="7"/>
+<circle class="mk-read" cx="736" cy="220" r="7"/>
+<path class="mk-add" d="M952 211L961 220L952 229L943 220z"/>
+<text class="status" x="1028" y="225">コミット</text>
+</g>
+<g id="f3">
+<text class="file" x="20" y="275">specs/NNN/spec.md</text>
+<line class="live" x1="412" y1="270" x2="952" y2="270"/>
+<circle class="mk-make" cx="412" cy="270" r="7"/>
+<circle class="mk-read" cx="520" cy="270" r="7"/>
+<circle class="mk-read" cx="628" cy="270" r="7"/>
+<circle class="mk-read" cx="736" cy="270" r="7"/>
+<circle class="mk-read" cx="952" cy="270" r="7"/>
+<text class="status" x="1028" y="275">コミット（機能変更の PR に同梱）</text>
+</g>
+<g id="f4">
+<text class="file" x="20" y="325">spike/&lt;topic&gt; ブランチ</text>
+<circle class="mk-make-drop" cx="412" cy="320" r="7"/>
+<line class="drop" x1="420" y1="320" x2="446" y2="320"/>
+<path class="del" d="M448 314L460 326M460 314L448 326"/>
+<text class="status-drop" x="1028" y="325">コミットしない・削除</text>
+</g>
+<g id="f5">
+<text class="file" x="20" y="375">plan.md・tasks.md</text>
+<line class="live" x1="520" y1="370" x2="952" y2="370"/>
+<circle class="mk-make" cx="520" cy="370" r="7"/>
+<circle class="mk-read" cx="628" cy="370" r="7"/>
+<circle class="mk-read" cx="736" cy="370" r="7"/>
+<circle class="mk-read" cx="844" cy="370" r="7"/>
+<circle class="mk-read" cx="952" cy="370" r="7"/>
+<text class="status" x="1028" y="375">コミット</text>
+</g>
+<g id="f6">
+<text class="file" x="20" y="425">implementation_notes.md</text>
+<line class="live" x1="628" y1="420" x2="952" y2="420"/>
+<circle class="mk-make" cx="628" cy="420" r="7"/>
+<circle class="mk-read" cx="952" cy="420" r="7"/>
+<text class="status" x="1028" y="425">コミット</text>
+</g>
+<g id="f7">
+<text class="file" x="20" y="475">HANDOFF-&lt;task&gt;.md</text>
+<line class="live" x1="628" y1="470" x2="952" y2="470"/>
+<circle class="mk-make" cx="628" cy="470" r="7"/>
+<circle class="mk-read" cx="952" cy="470" r="7"/>
+<line class="drop" x1="960" y1="470" x2="986" y2="470"/>
+<path class="del" d="M988 464L1000 476M1000 464L988 476"/>
+<text class="status-drop" x="1028" y="475">コミット → learn が読んだ後に削除（推奨）</text>
+</g>
+<path class="move" d="M403 316C364 308 364 282 401 275" marker-end="url(#am)"/>
+<text class="move-text" x="426" y="299">結果を Spike findings に移す</text>
+<text class="note" x="20" y="530">task-executor-handoff は再開時に自分の implementation_notes.md と HANDOFF も読む（同じ列のため印は省略）。</text>
+</svg>
