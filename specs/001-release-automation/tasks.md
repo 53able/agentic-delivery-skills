@@ -51,7 +51,7 @@ Execution mode: single-session（既定）。T1〜T7 は合計10ファイル程�
 - Verify: `grep -c '@vX.Y.Z\|--ref vX.Y.Z' README.md`（3以上）、`grep -cE 'RELEASE_APP_CLIENT_ID|RELEASE_APP_PRIVATE_KEY|pr-title|skill-frontmatter|openai-yaml' docs/release-setup.md`（5以上）
 
 ## T8: sandbox で E2E 検証する（所有者。実装者はここで止まる）
-- [ ] Status
+- [x] Status
 - Done when: sandbox リポジトリで次をすべて確認し、結果を `implementation_notes.md` に記録している
   - `feat:` の merge から5分以内に、minor を上げたリリースPRが作られる
   - `fix:` だけなら patch、`feat!:` なら major が上がる
