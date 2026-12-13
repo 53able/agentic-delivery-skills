@@ -65,6 +65,11 @@ suite_validate_repo() {
   expect 1 "unclosed frontmatter fails" "$v" skill-frontmatter --root "$d/unclosed-frontmatter"
   # Windows で編集された CRLF の SKILL.md を誤って不合格にしない
   expect 0 "CRLF frontmatter passes" "$v" skill-frontmatter --root "$d/crlf"
+  # 大きな SKILL.md でも、早期終了した awk の SIGPIPE で誤って不合格にしない（pipefail 下で起きた）
+  local big; big="$(mktemp -d)"; cp -R "$d/valid/." "$big/"
+  { printf -- '---\nname: alpha\ndescription: Alpha skill.\n---\n'; for _ in $(seq 1 20000); do echo 'filler line to exceed the pipe buffer'; done; } > "$big/skills/alpha/SKILL.md"
+  expect 0 "large SKILL.md passes" "$v" skill-frontmatter --root "$big"
+  rm -rf "$big"
   expect 1 "skill without agents/openai.yaml fails" "$v" openai-yaml --root "$d/no-openai-yaml"
   expect 2 "unknown subcommand is a usage error" "$v" nope
 }

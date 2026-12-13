@@ -160,7 +160,7 @@ PR は squash merge で取り込む。PR タイトルがそのまま main のコ
 | `fix:` | 挙動を変えない文言修正。revert | patch |
 | `docs:` `test:` `chore:` `ci:` `refactor:` | evals/・docs/・README・CI だけの変更 | リリースしない |
 
-`!` は `feat` と `fix` にだけ付けられる。PR 本文は squash コミットの本文になるため、`BREAKING CHANGE:` で始まる行を書くと、どの型でも major になる。
+`!` は `feat` と `fix` にだけ付けられる。PR 本文は squash コミットの本文になるため、`BREAKING CHANGE:` で始まる行を書くと、どの型でも major になる。リリースPRを merge する前に、タイトルの版番号が意図どおりかを確認する。
 
 リリースの流れ：`feat:` / `fix:` の PR が main に入るたびに、release-please がリリースPR（`chore(main): release X.Y.Z`）を作成・更新する。リリースPRを merge すると、tag `vX.Y.Z`、GitHub Release、`.claude-plugin/marketplace.json` の `metadata.version` がそろう。手で tag や Release を作らない。設定の詳細は [docs/release-setup.md](docs/release-setup.md)。
 

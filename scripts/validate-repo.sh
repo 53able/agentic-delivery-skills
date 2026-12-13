@@ -47,14 +47,15 @@ check_skill_frontmatter() {
   for f in "$root"/skills/*/SKILL.md; do
     [ -e "$f" ] || continue
     n=$((n+1))
-    # CRLF でも判定できるよう \r を除いて読む
-    if [ "$(head -1 "$f" | tr -d '\r')" != "---" ]; then
+    # CRLF でも判定できるよう行末の \r を除く。awk にファイルを直接読ませるのは、
+    # パイプの途中で awk が抜けると pipefail 下で SIGPIPE が失敗扱いになるため
+    if [ "$(awk '{sub(/\r$/, ""); print; exit}' "$f")" != "---" ]; then
       err "${f#$root/}: 1行目が --- ではありません（frontmatter がありません）"; continue
     fi
-    if ! tr -d '\r' < "$f" | awk 'NR>1 && /^---$/{found=1; exit} END{exit !found}'; then
+    if ! awk '{sub(/\r$/, "")} NR>1 && /^---$/{found=1; exit} END{exit !found}' "$f"; then
       err "${f#$root/}: frontmatter を閉じる --- がありません"; continue
     fi
-    fm="$(tr -d '\r' < "$f" | awk 'NR==1{next} /^---$/{exit} {print}')"
+    fm="$(awk '{sub(/\r$/, "")} NR==1{next} /^---$/{exit} {print}' "$f")"
     for key in name description; do
       printf '%s\n' "$fm" | grep -qE "^${key}:[[:space:]]*[^[:space:]]" \
         || err "${f#$root/}: frontmatter に空でない ${key} がありません"
