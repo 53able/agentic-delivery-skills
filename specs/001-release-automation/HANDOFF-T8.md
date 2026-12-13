@@ -1,0 +1,35 @@
+# HANDOFF — T8 sandbox E2E 検証 / 001-release-automation (2026-12-13)
+
+Branch/worktree: t3/automate-release-work（PR #2、draft）
+Last verify: `scripts/tests/run.sh && actionlint` → green（passed: 60, failed: 0。actionlint は警告0）
+Stopped by: T8 完了。本番設定、実装 PR のマージ、v1.0.0 公開は所有者の承認待ち。
+
+## Goal
+T9：本番の設定と v1.0.0 の作成。
+
+## Decisions
+- secret 名を `RELEASE_APP_CLIENT_ID` にした — 理由：create-github-app-token v3 で `app-id` が非推奨になったため
+- ラベル `autorelease: *` を所有者が先に作る — 理由：App に Issues 権限を付けない（spec の Constraints）
+- v1.0.0 は実装PRとは別に、`gh release create` で作る — 理由：`e3061a9` を指す必要があるため
+
+## Done
+- T1〜T7（PR #2）。スクリプト3本とテスト、workflow 3本、release-please の設定、README、docs/release-setup.md
+- adversarial review（別セッション・別モデル）の blocker 1件、warning 4件、nit 6件を修正し、再レビューで APPROVE（risk: medium → one_human）
+- T8 の12項目を検証。障害の再現方法と実行 ID は implementation_notes.md に記録した。
+
+## Next（順序付き）
+1. 実装 PR の人間によるレビューと本番導入の承認を確認する。
+2. 所有者が docs/release-setup.md の手順4〜6を行う。実装 PR をマージし、v1.0.0 を作る（T9）。
+
+## Key files & commands（実行・テスト方法）
+- `docs/release-setup.md` — 所有者の手順と、sandbox の検証表
+- `.github/workflows/{pr-checks,release-please,release-audit}.yml`
+- `release-please-config.json`、`.release-please-manifest.json`
+- Verify: `scripts/tests/run.sh && actionlint`
+
+## Notes for the next agent
+- この HANDOFF は harness-learn-and-ops が読んだ後に削除する（README の共有ファイル表）
+- 本番の main には現在 branch protection が無く、merge 方式は3種類とも有効
+- 実装の判断と調べた事実は implementation_notes.md にある
+
+> 再開する側へ: 不明点や誤りに見える箇所は、変更する前に質問すること。

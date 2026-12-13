@@ -1,0 +1,5 @@
+{"data":{"repository":{
+ "refs":{"totalCount":2,"nodes":[
+  {"name":"v2.0.0","target":{"__typename":"Tag","tagger":{"date":"2026-12-12T20:00:00+09:00"}}},
+  {"name":"v2.1.0","target":{"__typename":"Tag","tagger":{"date":"2026-12-12T23:00:00-08:00"}}}]},
+ "releases":{"totalCount":0,"nodes":[]}}}}
