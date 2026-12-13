@@ -1,0 +1,6 @@
+{"data":{"repository":{
+ "refs":{"totalCount":3,"nodes":[
+  {"name":"v1.0.0","target":{"__typename":"Commit","committedDate":"2026-12-01T00:00:00Z"}},
+  {"name":"v1.1.0","target":{"__typename":"Tag","tagger":{"date":"2026-12-13T06:00:00Z"}}},
+  {"name":"spike-tag","target":{"__typename":"Commit","committedDate":"2026-01-01T00:00:00Z"}}]},
+ "releases":{"totalCount":1,"nodes":[{"tagName":"v1.0.0"}]}}}}

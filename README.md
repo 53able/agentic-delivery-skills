@@ -90,6 +90,24 @@ Claude Code：
 npx skills add 53able/agentic-delivery-skills --skill harness-setup --rename ads-harness-setup -a codex
 ```
 
+### 版を指定して入れる
+
+上の手順では main の最新が入る。リリース済みの版に固定したい場合は、[Releases](https://github.com/53able/agentic-delivery-skills/releases) の tag（`vX.Y.Z`）を指定する。
+
+```bash
+# npx skills add
+npx skills add 53able/agentic-delivery-skills@vX.Y.Z --skill '*' -a codex -a claude-code
+
+# Codex
+codex plugin marketplace add 53able/agentic-delivery-skills --ref vX.Y.Z
+```
+
+Claude Code：
+
+```
+/plugin marketplace add 53able/agentic-delivery-skills@vX.Y.Z
+```
+
 ## エージェントごとの差
 
 - スキル本文はエージェントに依存しない書き方にしている。Claude Code 固有の機能（`.claude/rules/`、`@AGENTS.md` 取り込みなど）は「使える場合」の例として書いている。
@@ -106,6 +124,13 @@ skills/<name>/agents/openai.yaml  # Codex 向け表示情報
 .claude-plugin/marketplace.json # プラグイン定義（Codex と Claude Code が読む）
 evals/<name>/<case>/            # テストケース（配布物には含めない）
 scripts/run-evals.sh            # テストケースの実行
+scripts/validate-repo.sh        # 配布物の静的検査（CI の必須チェック）
+scripts/check-pr-title.sh       # PR タイトルの検査（CI の必須チェック）
+scripts/release-audit.sh        # Release の無い tag の検出
+scripts/tests/run.sh            # 上記3スクリプトのテスト
+.github/workflows/              # 必須チェック、リリース、監査の workflow
+release-please-config.json      # リリースの設定（.release-please-manifest.json に現在の版）
+specs/                          # このリポジトリ自体の spec・plan・tasks
 docs/diagrams/                  # README の図（.svg と作図ブリーフ .brief.json）
 ```
 
@@ -123,6 +148,27 @@ scripts/run-evals.sh spec-interviewer --case one-line-ticket --judge-model sonne
 スキルを変更したら、変更前後を同じ条件で比べる。既定の判定モデル（haiku）と3回の試行では結果が揺れるため、比較には `--judge-model sonnet --runs 6` 以上を使う。
 
 SKILL.md 本文への追記は、関係のない場面の挙動も変える。特定の場面でだけ必要な手順は `references/` に分け、SKILL.md からは参照する1行だけを書く（例：spec-interviewer の `references/question-not-understood.md`）。
+
+## コントリビュート
+
+PR は squash merge で取り込む。PR タイトルがそのまま main のコミットになり、次の版番号と release notes を決める。タイトルは `<type>[(scope)][!]: <summary>` の形式で書く（例：`feat(spec-interviewer): Ask about data scope`）。形式は CI の `pr-title` が検査する。
+
+| type | 使う変更 | 版 |
+| --- | --- | --- |
+| `feat!:` / `fix!:`、または本文に `BREAKING CHANGE:` | スキルの削除・改名。他のスキルが読む共有ファイル（spec.md の節名、plan.md、tasks.md、HANDOFF、review-items など）の形式変更 | major |
+| `feat:` | スキルの追加。挙動を変える手順の追加・変更 | minor |
+| `fix:` | 挙動を変えない文言修正。revert | patch |
+| `docs:` `test:` `chore:` `ci:` `refactor:` | evals/・docs/・README・CI だけの変更 | リリースしない |
+
+リリースの流れ：`feat:` / `fix:` の PR が main に入るたびに、release-please がリリースPR（`chore(main): release X.Y.Z`）を作成・更新する。リリースPRを merge すると、tag `vX.Y.Z`、GitHub Release、`.claude-plugin/marketplace.json` の `metadata.version` がそろう。手で tag や Release を作らない。設定の詳細は [docs/release-setup.md](docs/release-setup.md)。
+
+誤った内容をリリースしたとき：
+
+1. 原因の PR を revert する PR を、`fix: revert ...` のタイトルで merge する。
+2. 更新されたリリースPRを merge して、次の patch 版を出す。
+3. 誤った版の Release 本文の先頭に「修正版: vX.Y.Z」とリンクを追記する。tag と Release は削除しない（その tag を指定して入れた利用者の参照先が消えるため）。
+
+リリースの自動化そのものを止めるときは `gh workflow disable release-please.yml` を実行する。配布（main の最新）には影響しない。
 
 ## ライセンス
 

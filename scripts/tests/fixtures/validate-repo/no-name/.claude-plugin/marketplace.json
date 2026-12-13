@@ -1,0 +1,5 @@
+{
+  "name": "fixture",
+  "metadata": { "version": "1.0.0" },
+  "plugins": [ { "name": "p", "source": "./", "skills": ["./skills/alpha"] } ]
+}
