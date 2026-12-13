@@ -1,7 +1,7 @@
 # HANDOFF — T8 sandbox E2E 検証 / 001-release-automation (2026-12-13)
 
 Branch/worktree: t3/automate-release-work（PR #2、draft）
-Last verify: `scripts/tests/run.sh && actionlint` → green（passed: 48, failed: 0。actionlint は警告0）
+Last verify: `scripts/tests/run.sh && actionlint` → green（passed: 60, failed: 0。actionlint は警告0）
 Stopped by: 外部に公開される操作の前（plan.md Stop conditions）。GitHub App、secret、sandbox リポジトリの作成は所有者だけが行える
 
 ## Goal

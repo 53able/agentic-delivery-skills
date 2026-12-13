@@ -69,6 +69,18 @@ suite_validate_repo() {
   local big; big="$(mktemp -d)"; cp -R "$d/valid/." "$big/"
   { printf -- '---\nname: alpha\ndescription: Alpha skill.\n---\n'; for _ in $(seq 1 20000); do echo 'filler line to exceed the pipe buffer'; done; } > "$big/skills/alpha/SKILL.md"
   expect 0 "large SKILL.md passes" "$v" skill-frontmatter --root "$big"
+  mkdir -p "$big/skills/beta/agents"
+  touch "$big/skills/beta/agents/openai.yaml"
+  expect 1 "missing SKILL.md among valid skills fails" "$v" skill-frontmatter --root "$big"
+  local value
+  for value in '# TODO' '""' "''" '>' '|-' 'null' '"   "'; do
+    printf -- '---\nname: beta\ndescription: %s\n---\n' "$value" > "$big/skills/beta/SKILL.md"
+    expect 1 "empty description ($value) fails" "$v" skill-frontmatter --root "$big"
+  done
+  printf -- '---\nname: beta\ndescription: >\n  A folded description.\n---\n' > "$big/skills/beta/SKILL.md"
+  expect 0 "nonempty folded description passes" "$v" skill-frontmatter --root "$big"
+  cat "$d/valid/.claude-plugin/marketplace.json" >> "$big/.claude-plugin/marketplace.json"
+  expect 1 "two JSON documents fail manifest" "$v" manifest --root "$big"
   rm -rf "$big"
   expect 1 "skill without agents/openai.yaml fails" "$v" openai-yaml --root "$d/no-openai-yaml"
   expect 2 "unknown subcommand is a usage error" "$v" nope
@@ -92,14 +104,16 @@ suite_release_audit() {
   # spec Observability: tag から24時間以内に Release が無ければ検出する
   expect 1 "old tag without Release fails" "$a" --input "$d/missing-old.json" --now "$now"
   expect_output "v1.1.0" "missing tag is named" "$a" --input "$d/missing-old.json" --now "$now"
-  expect_no_output "v1.2.0" "tag younger than 24h is not reported" "$a" --input "$d/missing-old.json" --now "$now"
+  expect_no_output "v1.2.0" "tag younger than 20h is not reported" "$a" --input "$d/missing-old.json" --now "$now"
   expect_no_output "v1.0.0" "released tag is not reported" "$a" --input "$d/missing-old.json" --now "$now"
   # 注釈付き tag の日時は UTC に正規化されず offset 付きで返る。異常終了せず UTC に直して比較する
   # v2.0.0 = 2026-12-12T11:00Z（25時間前）→ 報告。v2.1.0 = 2026-12-13T07:00Z（5時間前）→ 報告しない
   expect 1 "offset dates are compared in UTC" "$a" --input "$d/offset-dates.json" --now "$now"
   expect_output "v2.0.0" "old offset-dated tag is reported" "$a" --input "$d/offset-dates.json" --now "$now"
   expect_no_output "v2.1.0" "recent offset-dated tag is not reported" "$a" --input "$d/offset-dates.json" --now "$now"
-  # 24時間以内（v1.2.0, 6時間前）はまだ作成途中とみなし失敗させない
+  expect 0 "just before 20h passes" "$a" --input "$d/all-ok.json" --now 2026-12-14T01:59:59Z
+  expect 1 "warn at 20h before the 24h deadline" "$a" --input "$d/all-ok.json" --now 2026-12-14T02:00:00Z
+  # 20時間未満（v1.2.0, 6時間前）はまだ作成途中とみなし失敗させない
   expect 0 "recent tag and released tag pass" "$a" --input "$d/all-ok.json" --now "$now"
   # 100件を超えると1回の問い合わせで取り切れない。黙って見逃さず失敗させる
   expect 2 "more than 100 tags is an explicit error" "$a" --input "$d/too-many.json" --now "$now"

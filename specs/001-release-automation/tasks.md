@@ -17,7 +17,7 @@ Execution mode: single-session（既定）。T1〜T7 は合計10ファイル程�
 
 ## T3: Release 欠落の監査スクリプトを作る
 - [x] Status
-- Done when: `scripts/tests/run.sh release-audit` が終了コード0で終わる。このテストは `gh` の出力を fixture に差し替え、次を確かめる：作成から24時間を過ぎ、Release の無い tag があれば終了コード1になり、その tag 名を出力する。24時間以内のものと、Release のあるものは成功する
+- Done when: `scripts/tests/run.sh release-audit` が終了コード0で終わる。このテストは `gh` の出力を fixture に差し替え、次を確かめる：作成から20時間以上経ち、Release の無い tag があれば終了コード1になり、その tag 名を出力する。20時間未満のものと、Release のあるものは成功する
 - Depends on: none
 - Files: `scripts/release-audit.sh`, `scripts/tests/run.sh`, `scripts/tests/fixtures/release-audit/**`
 - Verify: `scripts/tests/run.sh release-audit`
@@ -38,7 +38,7 @@ Execution mode: single-session（既定）。T1〜T7 は合計10ファイル程�
 
 ## T6: 監査の定期 workflow を作る
 - [x] Status
-- Done when: `actionlint .github/workflows/release-audit.yml` が警告0で終わり、トリガーが `schedule`（1日1回）と `workflow_dispatch` の2つである
+- Done when: `actionlint .github/workflows/release-audit.yml` が警告0で終わり、トリガーが `schedule`（毎時17分）と `workflow_dispatch` の2つである
 - Depends on: T3
 - Files: `.github/workflows/release-audit.yml`
 - Verify: `actionlint .github/workflows/release-audit.yml`
@@ -62,7 +62,7 @@ Execution mode: single-session（既定）。T1〜T7 は合計10ファイル程�
   - App の secret を外すと、トークン取得失敗で workflow が止まる
   - 規約違反のタイトルと、壊れた manifest では、必須チェックが失敗する
   - リリースPRでも必須チェックが起動する
-  - 作成から24時間を過ぎ、Release の無い tag があると、監査が失敗する
+  - 作成から20時間以上経ち、Release の無い tag があると、監査が失敗する
 - Depends on: T7
 - Files: `specs/001-release-automation/implementation_notes.md`
 - Verify: 手動（`docs/release-setup.md` の sandbox 検証手順）

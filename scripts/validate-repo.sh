@@ -17,8 +17,9 @@ err() { echo "error: $*" >&2; errors=$((errors+1)); }
 check_manifest() {
   local m="$root/.claude-plugin/marketplace.json"
   [ -f "$m" ] || { err "$m がありません"; return; }
-  if ! jq empty "$m" 2>/dev/null; then
-    err ".claude-plugin/marketplace.json は JSON として解析できません: $(jq empty "$m" 2>&1 | head -1)"
+  # jq は複数の JSON 値も受理するため、単一のオブジェクトに限定する。
+  if ! jq -se 'length == 1 and (.[0] | type == "object")' "$m" >/dev/null; then
+    err ".claude-plugin/marketplace.json は単一の JSON オブジェクトである必要があります"
     return
   fi
   jq -e '.metadata.version | type == "string"' "$m" >/dev/null \
@@ -43,25 +44,37 @@ check_manifest() {
 
 # SKILL.md 先頭の --- で囲まれた frontmatter に、空でない name と description があること
 check_skill_frontmatter() {
-  local f fm key n=0
-  for f in "$root"/skills/*/SKILL.md; do
-    [ -e "$f" ] || continue
-    n=$((n+1))
-    # CRLF でも判定できるよう行末の \r を除く。awk にファイルを直接読ませるのは、
-    # パイプの途中で awk が抜けると pipefail 下で SIGPIPE が失敗扱いになるため
-    if [ "$(awk '{sub(/\r$/, ""); print; exit}' "$f")" != "---" ]; then
-      err "${f#$root/}: 1行目が --- ではありません（frontmatter がありません）"; continue
-    fi
-    if ! awk '{sub(/\r$/, "")} NR>1 && /^---$/{found=1; exit} END{exit !found}' "$f"; then
-      err "${f#$root/}: frontmatter を閉じる --- がありません"; continue
-    fi
-    fm="$(awk '{sub(/\r$/, "")} NR==1{next} /^---$/{exit} {print}' "$f")"
-    for key in name description; do
-      printf '%s\n' "$fm" | grep -qE "^${key}:[[:space:]]*[^[:space:]]" \
-        || err "${f#$root/}: frontmatter に空でない ${key} がありません"
-    done
-  done
-  [ "$n" -gt 0 ] || err "skills/*/SKILL.md が1つもありません"
+  ruby -ryaml - "$root" <<'RUBY'
+Dir.chdir(ARGV.fetch(0))
+dirs = Dir.glob("skills/*/").select { |path| File.directory?(path) }
+abort "error: skills/ にスキルがありません" if dirs.empty?
+
+errors = []
+dirs.each do |dir|
+  path = File.join(dir, "SKILL.md")
+  begin
+    File.open(path, "r:utf-8") do |file|
+      raise "1行目が --- ではありません" unless file.gets&.chomp == "---"
+      header = +""
+      while (line = file.gets) && line.chomp != "---"
+        header << line
+      end
+      raise "frontmatter を閉じる --- がありません" unless line
+      data = YAML.safe_load(header)
+      %w[name description].each do |key|
+        value = data[key] if data.is_a?(Hash)
+        unless value.is_a?(String) && value.match?(/[^[:space:]]/)
+          errors << "#{path}: frontmatter に空でない #{key} がありません"
+        end
+      end
+    end
+  rescue SystemCallError, Psych::Exception, ArgumentError, RuntimeError => e
+    errors << "#{path}: #{e.message}"
+  end
+end
+errors.each { |message| warn "error: #{message}" }
+exit 1 unless errors.empty?
+RUBY
 }
 
 check_openai_yaml() {

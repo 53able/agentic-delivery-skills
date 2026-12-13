@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: scripts/release-audit.sh [--repo OWNER/NAME] [--input FILE] [--now ISO8601]
-# vX.Y.Z の tag のうち、作成から24時間を過ぎても GitHub Release が無いものを報告する（spec 001 Observability）。
+# vX.Y.Z の tag のうち、作成から20時間経っても GitHub Release が無いものを報告する（spec 001 Observability）。
 # tag の作成時刻は、注釈付き tag なら tagger の日時、軽量 tag なら指すコミットの committedDate で近似する。
 # tagger の日時は UTC に正規化されず +09:00 のような offset 付きで返るため、UTC に直してから比べる。
 # --input は gh api graphql の応答 JSON を渡すテスト用。
@@ -52,11 +52,11 @@ missing="$(printf '%s' "$data" | jq -r --argjson now "$now_epoch" '
   | select(.name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))
   | select(.name as $n | $released | index($n) | not)
   | (if .target.__typename == "Tag" then .target.tagger.date else .target.committedDate end) as $at
-  | select(($now - ($at | to_epoch)) > 86400)
+  | select(($now - ($at | to_epoch)) >= (20 * 3600))
   | "\(.name)\t\($at)"')"
 if [ -n "$missing" ]; then
-  echo "error: 作成から24時間を過ぎても GitHub Release が無い tag があります（release-please workflow の再実行で作成されます）:" >&2
+  echo "error: 作成から20時間経っても GitHub Release が無い tag があります（release-please workflow の実行履歴を確認してください）:" >&2
   printf '%s\n' "$missing" | sed 's/^/  /' >&2
   exit 1
 fi
-echo "ok: Release の無い vX.Y.Z tag（24時間超）はありません"
+echo "ok: Release の無い vX.Y.Z tag（20時間以上）はありません"

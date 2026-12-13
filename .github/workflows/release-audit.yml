@@ -1,10 +1,10 @@
-# 作成から24時間を過ぎても GitHub Release が無い vX.Y.Z tag を検出する（spec 001 Observability）。
+# 24時間の期限に備え、作成から20時間経っても GitHub Release が無い vX.Y.Z tag を検出する（spec 001 Observability）。
 # 失敗は GitHub の標準通知で届く。直し方は release-please workflow の再実行。
 name: release-audit
 
 on:
   schedule:
-    - cron: "17 3 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:

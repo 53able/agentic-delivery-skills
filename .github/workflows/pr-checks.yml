@@ -32,6 +32,8 @@ jobs:
         with:
           persist-credentials: false
       - run: scripts/validate-repo.sh manifest
+      - name: Run validation regression tests
+        run: scripts/tests/run.sh
 
   skill-frontmatter:
     runs-on: ubuntu-latest

@@ -151,6 +151,8 @@ SKILL.md 本文への追記は、関係のない場面の挙動も変える。�
 
 ## コントリビュート
 
+手元の静的検査は Bash、jq、Ruby（標準の YAML ライブラリ）を使う。`scripts/tests/run.sh` で CI と同じ回帰テストを実行できる。
+
 PR は squash merge で取り込む。PR タイトルがそのまま main のコミットになり、次の版番号と release notes を決める。タイトルは `<type>[(scope)][!]: <summary>` の形式で書く（例：`feat(spec-interviewer): Ask about data scope`）。形式は CI の `pr-title` が検査する。
 
 | type | 使う変更 | 版 |
@@ -170,9 +172,14 @@ PR は squash merge で取り込む。PR タイトルがそのまま main のコ
 2. 更新されたリリースPRを merge して、次の patch 版を出す。
 3. 誤った版の Release 本文の先頭に「修正版: vX.Y.Z」とリンクを追記する。tag と Release は削除しない（その tag を指定して入れた利用者の参照先が消えるため）。
    ```bash
-   { echo "> 修正版: [vX.Y.Z](https://github.com/53able/agentic-delivery-skills/releases/tag/vX.Y.Z)"; echo; \
-     gh release view vA.B.C --json body --jq .body; } > notes.md
-   gh release edit vA.B.C --notes-file notes.md
+   (
+     set -eu
+     notes=$(mktemp)
+     trap 'rm -f "$notes"' EXIT
+     printf '%s\n\n' '> 修正版: [vX.Y.Z](https://github.com/53able/agentic-delivery-skills/releases/tag/vX.Y.Z)' > "$notes"
+     gh release view vA.B.C --json body --jq .body >> "$notes"
+     gh release edit vA.B.C --notes-file "$notes"
+   )
    ```
 
 リリースの自動化そのものを止めるときは `gh workflow disable release-please.yml` を実行する。配布（main の最新）には影響しない。

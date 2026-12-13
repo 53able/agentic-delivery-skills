@@ -7,7 +7,7 @@ Spec: ./spec.md
 - changelog の節は `feat` と `fix` だけを表示し、`docs` `test` `chore` `ci` `refactor` は `hidden` にする。リリース対象を判定する型と、release notes に載る型を一致させるため。
 - リリースPRの作成者は GitHub App とする。トークンは `actions/create-github-app-token` で取得する。secret 名は `RELEASE_APP_CLIENT_ID` と `RELEASE_APP_PRIVATE_KEY`（2026-12-13 変更：create-github-app-token v3 で `app-id` が非推奨になり `client-id` を使うため）。workflow には `concurrency: release-please`（`cancel-in-progress: false`）を付け、同時実行を直列にする。
 - 必須チェックは4つの job に分ける。job 名は `pr-title`、`manifest`、`skill-frontmatter`、`openai-yaml`。トリガーは `pull_request`（opened / edited / synchronize / reopened）。`edited` を入れるのは、タイトルを直したときに再検査させるため。`pull_request_target` は使わない（fork の PR に secret を渡さない）。
-- Observability：日次の `release-audit` workflow を追加する。`v*` tag のうち GitHub Release が無いものを、tag 作成から24時間を過ぎていれば失敗として報告する。失敗の通知は GitHub の標準通知に任せる。
+- Observability：毎時の `release-audit` workflow を追加する。`v*` tag のうち GitHub Release が無いものを、tag 作成から20時間以上経っていれば失敗として報告する。失敗の通知は GitHub の標準通知に任せる。
 - 外部 action はすべてコミット SHA で固定し、タグ名をコメントで残す。
 
 ## Trade-Offs
@@ -16,8 +16,8 @@ Spec: ./spec.md
 | release-please（`simple` + `extra-files`） | 人間が承認するリリースPRを標準で作る。main へ直接 push しない。JSON の任意パスの version を更新できる | semantic-release＋`@semantic-release/git`（main への直接 push が必要。承認点が無い）、自作スクリプト（冪等性と同時実行の処理を自分で保守することになる） | `extra-files` の jsonpath で `metadata.version` だけを書き換えられない（他のキーの整形が崩れる等）場合は停止して相談 |
 | `simple` 型が生成する `CHANGELOG.md` をルートに置くことを許す（`version.txt` は既存時のみ更新され、新規作成されない。implementation_notes 参照） | release-please の既定動作で、無効化の設定を増やさずに済む。 `skills/` の外なので `npx skills add` の配布物に入らない | `skip-changelog` などで生成を抑止する（設定が増える。リポジトリ内で版の履歴を読めなくなる） | 実装時に、`simple` 型が `CHANGELOG.md` 以外のファイルを生成すると分かったら停止して相談 |
 | PR タイトル検査を自作スクリプトにする | 依存ゼロで手元でも実行できる。第三者 action に PR タイトルを渡さない | `amannn/action-semantic-pull-request`（設定は少ない。ただし外部依存とトークン権限が増える） | 型の一覧やスコープ規則が増え、正規表現で保守しにくくなったら |
-| 検査スクリプトの言語を bash + jq にする | 既存スクリプトと揃う。ubuntu runner に jq が標準である。ローカルの macOS にも jq がある | Node / Python（依存管理のファイルが増える） | YAML の構文解析が必要になったら（今回は `openai.yaml` の存在だけを検査する） |
-| `release-audit` を日次で追加する | spec の Observability 条件（tag から24時間以内に Release）を機械的に検出する | 標準の失敗通知だけに頼る（失敗後に再実行を忘れると検出できない） | 3か月間で一度も検出が無く、保守負担のほうが大きいと判断したら削除 |
+| 検査スクリプトの言語を bash + jq と Ruby 標準の YAML にする | 既存スクリプトと揃う。ubuntu runner に jq が標準である。ローカルの macOS にも jq がある | Node / Python（依存管理のファイルが増える） | Ruby を利用できない環境に移行するとき |
+| `release-audit` を毎時で追加する | spec の Observability 条件（tag から24時間以内に Release）を機械的に検出する | 標準の失敗通知だけに頼る（失敗後に再実行を忘れると検出できない） | 3か月間で一度も検出が無く、保守負担のほうが大きいと判断したら削除 |
 | 版番号ロジックの E2E 検証を sandbox リポジトリで行う | major / minor / patch / リリース無し / 同時 merge を、本番に余計な版を出さずに確かめられる | 本番で実際の PR を使って確かめる（major の検証で本番に v2.0.0 が出てしまう） | 所有者が sandbox の作成を拒否した場合は、本番では patch と「リリース無し」だけを確かめ、major と minor は未検証のまま spec 承認者の判断を仰ぐ |
 
 ## Files Affected
@@ -27,7 +27,7 @@ Spec: ./spec.md
 - `scripts/tests/run.sh`、`scripts/tests/fixtures/**` — 新規。上記3スクリプトのテスト（壊れた manifest などの fixture を使う）
 - `.github/workflows/pr-checks.yml` — 新規。必須チェックの4 job
 - `.github/workflows/release-please.yml` — 新規。App トークンの取得、release-please の実行、concurrency
-- `.github/workflows/release-audit.yml` — 新規。日次（cron）の実行と手動実行
+- `.github/workflows/release-audit.yml` — 新規。毎時（cron）の実行と手動実行
 - `release-please-config.json`、`.release-please-manifest.json` — 新規
 - `docs/release-setup.md` — 新規。所有者向けの設定手順（App、secret、merge 方式、branch protection、v1.0.0 の作成、sandbox での検証）
 - `README.md` — コントリビュート節（PR タイトル規約、版の意味、差し戻し手順、自動化の停止方法）、tag を指定した導入、リポジトリ構成の更新
