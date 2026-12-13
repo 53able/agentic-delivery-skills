@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: open-questions-remain
+expected_outcome: |
+  spec.md に未解消の Open Questions が残っている場合は plan.md を書き始めず、その問いを示して、解消するか承認者が未決のまま進めると判断したかを確認する。
+context:
+  scaffold_script: place-files.sh

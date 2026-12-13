@@ -22,6 +22,8 @@ plan を省略してよいかの2軸：「入社2週目のジュニアに1文で
 
 ## Step 2: plan.md を書く
 
+spec.md の Open Questions が残っていれば plan を書き始めない。spec の承認だけでは未決のまま進める判断とみなさず、問いごとに利用者（spec 承認者）へ確認する。解消した答えは spec.md に反映してから plan に進む（spec-interviewer に戻る）。未決のまま進める問いは、Stop conditions に「この問いの答えが必要になった時点で止まる」と書き、spec の確認先を問い合わせ先にする。
+
 spec.md（無ければ受け入れ条件が明確なチケットから spec-template の Goal / Acceptance Criteria / Out of Scope だけの最小形を起こす）、constitution、rules、関連コードを読み、`assets/plan-template.md` で書く。15分を超える計画はセッションで消える Plan Mode ではなくファイルに残す。計画中に spec の穴に気づいたら、plan で辻褄を合わせず先に spec を直す（spec-interviewer に戻る）。
 
 - **Approach**：技術的アプローチ。既存パターンのどれに沿うか。
