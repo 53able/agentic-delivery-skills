@@ -5,7 +5,8 @@
 set -euo pipefail
 title="${1-}"
 types='feat|fix|docs|test|chore|ci|refactor'
-if printf '%s' "$title" | grep -qE "^(${types})(\([a-z0-9._/-]+\))?!?: [^[:space:]]"; then
+# ! は major を意味するので feat と fix にだけ許す（リリースしない型で major が出るのを防ぐ）
+if printf '%s' "$title" | grep -qE "^((${types})(\([a-z0-9._/-]+\))?|(feat|fix)(\([a-z0-9._/-]+\))?!): [^[:space:]]"; then
   echo "ok: $title"
   exit 0
 fi
@@ -13,6 +14,7 @@ cat >&2 <<MSG
 error: PR タイトルが規約に合いません: "$title"
   形式: <type>[(scope)][!]: <summary>   例: feat(spec-interviewer): Ask about data scope
   type: ${types//|/, }
-  リリース: feat=minor, fix=patch, ! または本文の BREAKING CHANGE:=major, それ以外はリリースしない
+  リリース: feat=minor, fix=patch, feat! / fix! または本文の BREAKING CHANGE:=major, それ以外はリリースしない
+  ! は feat と fix にだけ付けられる
 MSG
 exit 1

@@ -23,11 +23,22 @@ check_manifest() {
   fi
   jq -e '.metadata.version | type == "string"' "$m" >/dev/null \
     || err ".claude-plugin/marketplace.json に文字列の metadata.version がありません"
-  local src skill dir
+  # 構造を先に検査する。jq の失敗を process substitution に渡すと終了コードが失われ、黙って合格してしまうため
+  if ! jq -e '(.plugins | type) == "array" and (.plugins | length) > 0
+              and all(.plugins[]; (.source | type) == "string"
+                                  and ((.skills // []) | type) == "array"
+                                  and all((.skills // [])[]; type == "string"))' "$m" >/dev/null 2>&1; then
+    err ".claude-plugin/marketplace.json の plugins が空でない配列ではないか、source / skills の型が不正です"
+    return
+  fi
+  local list src skill dir
+  list="$(jq -r '.plugins[] | .source as $s | (.skills // [])[] | [$s, .] | @tsv' "$m")" \
+    || { err "marketplace.json のスキル一覧を読めません"; return; }
   while IFS=$'\t' read -r src skill; do
+    [ -n "$skill" ] || continue
     dir="$root/${src#./}/${skill#./}"
     [ -d "$dir" ] || err "marketplace.json が列挙した $skill（plugin source: $src）のディレクトリがありません"
-  done < <(jq -r '.plugins[] | .source as $s | (.skills // [])[] | [$s, .] | @tsv' "$m")
+  done <<< "$list"
 }
 
 # SKILL.md 先頭の --- で囲まれた frontmatter に、空でない name と description があること
@@ -36,10 +47,14 @@ check_skill_frontmatter() {
   for f in "$root"/skills/*/SKILL.md; do
     [ -e "$f" ] || continue
     n=$((n+1))
-    if [ "$(head -1 "$f")" != "---" ]; then
+    # CRLF でも判定できるよう \r を除いて読む
+    if [ "$(head -1 "$f" | tr -d '\r')" != "---" ]; then
       err "${f#$root/}: 1行目が --- ではありません（frontmatter がありません）"; continue
     fi
-    fm="$(awk 'NR==1{next} /^---$/{exit} {print}' "$f")"
+    if ! tr -d '\r' < "$f" | awk 'NR>1 && /^---$/{found=1; exit} END{exit !found}'; then
+      err "${f#$root/}: frontmatter を閉じる --- がありません"; continue
+    fi
+    fm="$(tr -d '\r' < "$f" | awk 'NR==1{next} /^---$/{exit} {print}')"
     for key in name description; do
       printf '%s\n' "$fm" | grep -qE "^${key}:[[:space:]]*[^[:space:]]" \
         || err "${f#$root/}: frontmatter に空でない ${key} がありません"

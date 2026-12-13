@@ -14,7 +14,7 @@ Spec: ./spec.md
 | 選択 | 採用理由 | 不採用案 | 切り替える条件 |
 | --- | --- | --- | --- |
 | release-please（`simple` + `extra-files`） | 人間が承認するリリースPRを標準で作る。main へ直接 push しない。JSON の任意パスの version を更新できる | semantic-release＋`@semantic-release/git`（main への直接 push が必要。承認点が無い）、自作スクリプト（冪等性と同時実行の処理を自分で保守することになる） | `extra-files` の jsonpath で `metadata.version` だけを書き換えられない（他のキーの整形が崩れる等）場合は停止して相談 |
-| `simple` 型が生成する `CHANGELOG.md` と `version.txt` をルートに置くことを許す | release-please の既定動作で、無効化の設定を増やさずに済む。どちらも `skills/` の外なので `npx skills add` の配布物に入らない | `skip-changelog` などで生成を抑止する（設定が増える。リポジトリ内で版の履歴を読めなくなる） | 実装時に、`simple` 型がこの2つ以外のファイルを生成すると分かったら停止して相談 |
+| `simple` 型が生成する `CHANGELOG.md` をルートに置くことを許す（`version.txt` は既存時のみ更新され、新規作成されない。implementation_notes 参照） | release-please の既定動作で、無効化の設定を増やさずに済む。 `skills/` の外なので `npx skills add` の配布物に入らない | `skip-changelog` などで生成を抑止する（設定が増える。リポジトリ内で版の履歴を読めなくなる） | 実装時に、`simple` 型が `CHANGELOG.md` 以外のファイルを生成すると分かったら停止して相談 |
 | PR タイトル検査を自作スクリプトにする | 依存ゼロで手元でも実行できる。第三者 action に PR タイトルを渡さない | `amannn/action-semantic-pull-request`（設定は少ない。ただし外部依存とトークン権限が増える） | 型の一覧やスコープ規則が増え、正規表現で保守しにくくなったら |
 | 検査スクリプトの言語を bash + jq にする | 既存スクリプトと揃う。ubuntu runner に jq が標準である。ローカルの macOS にも jq がある | Node / Python（依存管理のファイルが増える） | YAML の構文解析が必要になったら（今回は `openai.yaml` の存在だけを検査する） |
 | `release-audit` を日次で追加する | spec の Observability 条件（tag から24時間以内に Release）を機械的に検出する | 標準の失敗通知だけに頼る（失敗後に再実行を忘れると検出できない） | 3か月間で一度も検出が無く、保守負担のほうが大きいと判断したら削除 |
@@ -31,7 +31,7 @@ Spec: ./spec.md
 - `release-please-config.json`、`.release-please-manifest.json` — 新規
 - `docs/release-setup.md` — 新規。所有者向けの設定手順（App、secret、merge 方式、branch protection、v1.0.0 の作成、sandbox での検証）
 - `README.md` — コントリビュート節（PR タイトル規約、版の意味、差し戻し手順、自動化の停止方法）、tag を指定した導入、リポジトリ構成の更新
-- `CHANGELOG.md`、`version.txt` — release-please が初回のリリースPRで生成する（手では作らない）
+- `CHANGELOG.md` — release-please が初回のリリースPRで生成する（手では作らない）
 
 ## Feature flag
 不要。理由：アプリの実行時コードではなく CI の設定だから。spec の Rollback 条件は、workflow の無効化（`gh workflow disable release-please.yml`）で満たす。この手順は README と `docs/release-setup.md` に書く。
@@ -51,6 +51,6 @@ Spec: ./spec.md
 - spec と矛盾する既存挙動 → 停止して報告
 - テスト外環境でのデータ削除・移行の前 → 承認を待つ
 - 外部に公開される操作の前は、必ず承認を待つ。対象は、本番リポジトリへの tag と Release の作成、リポジトリ設定の変更、sandbox リポジトリの作成、実装PR の merge
-- release-please の `simple` 型が `CHANGELOG.md` / `version.txt` 以外のファイルを生成すると分かった場合、または `extra-files` で `metadata.version` 以外が変わる場合 → 停止して報告
+- release-please の `simple` 型が `CHANGELOG.md` 以外のファイルを新規作成すると分かった場合、または `extra-files` で `metadata.version` 以外が変わる場合 → 停止して報告
 - 外部 action の最新の安定版を SHA で固定できない（リリースが無い、アーカイブ済み等）→ 停止して報告
 - 実装者は GitHub App と secret を作れない。sandbox 検証（Sequencing 6）に入る時点で止まり、`docs/release-setup.md` を所有者に渡して待つ

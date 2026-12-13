@@ -19,6 +19,19 @@ expect() {
   fi
 }
 
+# expect_no_output <substring> <label> <command...>  出力に substring を含まないこと
+expect_no_output() {
+  local want="$1" label="$2"; shift 2
+  local out
+  out="$("$@" 2>&1)"
+  if printf '%s' "$out" | grep -qF -- "$want"; then
+    fail=$((fail+1))
+    printf 'FAIL %s\n  command: %s\n  want output NOT containing: %s\n  output: %s\n' "$label" "$*" "$want" "$out"
+  else
+    pass=$((pass+1))
+  fi
+}
+
 # expect_output <substring> <label> <command...>  終了コードは問わず、出力に substring を含むこと
 expect_output() {
   local want="$1" label="$2"; shift 2
@@ -41,11 +54,17 @@ suite_validate_repo() {
   done
   # 壊れた配布物を merge させないこと（spec: marketplace.json を壊す PR は merge できない）
   expect 1 "broken JSON fails manifest" "$v" manifest --root "$d/broken-json"
+  # plugins が無い・null のとき、jq の失敗を握りつぶして合格させない
+  expect 1 "manifest without plugins fails" "$v" manifest --root "$d/no-plugins"
   expect 1 "listed but missing skill dir fails manifest" "$v" manifest --root "$d/missing-skill-dir"
   expect_output "skills/ghost" "missing dir is named in output" "$v" manifest --root "$d/missing-skill-dir"
   expect 1 "SKILL.md without name fails" "$v" skill-frontmatter --root "$d/no-name"
   expect 1 "SKILL.md without description fails" "$v" skill-frontmatter --root "$d/no-description"
   expect_output "description" "missing key is named in output" "$v" skill-frontmatter --root "$d/no-description"
+  # 閉じ --- が無いと本文の name: を frontmatter と誤認しうる
+  expect 1 "unclosed frontmatter fails" "$v" skill-frontmatter --root "$d/unclosed-frontmatter"
+  # Windows で編集された CRLF の SKILL.md を誤って不合格にしない
+  expect 0 "CRLF frontmatter passes" "$v" skill-frontmatter --root "$d/crlf"
   expect 1 "skill without agents/openai.yaml fails" "$v" openai-yaml --root "$d/no-openai-yaml"
   expect 2 "unknown subcommand is a usage error" "$v" nope
 }
@@ -56,7 +75,8 @@ suite_check_pr_title() {
   for t in 'feat: x' 'fix(spec-interviewer): x' 'feat!: x' 'chore(main): release 1.1.0' 'docs: x' 'test: x' 'ci: x' 'refactor: x' 'fix!: drop old section'; do
     expect 0 "accepts '$t'" "$c" "$t"
   done
-  for t in 'Add x' 'feature: x' 'feat:x' 'feat: ' 'feat(): x' 'build: x' 'Feat: x' ''; do
+  # ! は major を意味する。リリースしない型に付くと意図しない major になるので拒否する
+  for t in 'Add x' 'feature: x' 'feat:x' 'feat: ' 'feat(): x' 'build: x' 'Feat: x' '' 'docs!: x' 'ci!: x' 'chore(main)!: x'; do
     expect 1 "rejects '$t'" "$c" "$t"
   done
   expect_output "feat" "rejection lists allowed types" "$c" 'Add x'
@@ -67,6 +87,13 @@ suite_release_audit() {
   # spec Observability: tag から24時間以内に Release が無ければ検出する
   expect 1 "old tag without Release fails" "$a" --input "$d/missing-old.json" --now "$now"
   expect_output "v1.1.0" "missing tag is named" "$a" --input "$d/missing-old.json" --now "$now"
+  expect_no_output "v1.2.0" "tag younger than 24h is not reported" "$a" --input "$d/missing-old.json" --now "$now"
+  expect_no_output "v1.0.0" "released tag is not reported" "$a" --input "$d/missing-old.json" --now "$now"
+  # 注釈付き tag の日時は UTC に正規化されず offset 付きで返る。異常終了せず UTC に直して比較する
+  # v2.0.0 = 2026-12-12T11:00Z（25時間前）→ 報告。v2.1.0 = 2026-12-13T07:00Z（5時間前）→ 報告しない
+  expect 1 "offset dates are compared in UTC" "$a" --input "$d/offset-dates.json" --now "$now"
+  expect_output "v2.0.0" "old offset-dated tag is reported" "$a" --input "$d/offset-dates.json" --now "$now"
+  expect_no_output "v2.1.0" "recent offset-dated tag is not reported" "$a" --input "$d/offset-dates.json" --now "$now"
   # 24時間以内（v1.2.0, 6時間前）はまだ作成途中とみなし失敗させない
   expect 0 "recent tag and released tag pass" "$a" --input "$d/all-ok.json" --now "$now"
   # 100件を超えると1回の問い合わせで取り切れない。黙って見逃さず失敗させる

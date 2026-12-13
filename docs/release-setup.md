@@ -75,7 +75,7 @@ gh api -X PATCH repos/53able/agentic-delivery-skills \
 gh api -X PUT repos/53able/agentic-delivery-skills/branches/main/protection --input - <<'JSON'
 {
   "required_status_checks": { "strict": false, "contexts": ["pr-title", "manifest", "skill-frontmatter", "openai-yaml"] },
-  "enforce_admins": false,
+  "enforce_admins": true,
   "required_pull_request_reviews": { "required_approving_review_count": 0 },
   "restrictions": null
 }
@@ -83,6 +83,8 @@ JSON
 ```
 
 `squash_merge_commit_title=PR_TITLE` が必要な理由：版番号は main 上のコミットタイトル（＝PR タイトル）から決まるため。
+
+`enforce_admins: true` にする理由：所有者（admin）も必須チェックを迂回できないようにするため（spec：規約に合わない PR は merge できない）。緊急時に一時的に外す場合は `gh api -X DELETE repos/53able/agentic-delivery-skills/branches/main/protection/enforce_admins` を実行し、作業後に `-X POST` で戻す。
 
 ## 6. v1.0.0 を作る
 

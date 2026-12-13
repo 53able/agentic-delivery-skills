@@ -160,6 +160,8 @@ PR は squash merge で取り込む。PR タイトルがそのまま main のコ
 | `fix:` | 挙動を変えない文言修正。revert | patch |
 | `docs:` `test:` `chore:` `ci:` `refactor:` | evals/・docs/・README・CI だけの変更 | リリースしない |
 
+`!` は `feat` と `fix` にだけ付けられる。PR 本文は squash コミットの本文になるため、`BREAKING CHANGE:` で始まる行を書くと、どの型でも major になる。
+
 リリースの流れ：`feat:` / `fix:` の PR が main に入るたびに、release-please がリリースPR（`chore(main): release X.Y.Z`）を作成・更新する。リリースPRを merge すると、tag `vX.Y.Z`、GitHub Release、`.claude-plugin/marketplace.json` の `metadata.version` がそろう。手で tag や Release を作らない。設定の詳細は [docs/release-setup.md](docs/release-setup.md)。
 
 誤った内容をリリースしたとき：
@@ -167,6 +169,11 @@ PR は squash merge で取り込む。PR タイトルがそのまま main のコ
 1. 原因の PR を revert する PR を、`fix: revert ...` のタイトルで merge する。
 2. 更新されたリリースPRを merge して、次の patch 版を出す。
 3. 誤った版の Release 本文の先頭に「修正版: vX.Y.Z」とリンクを追記する。tag と Release は削除しない（その tag を指定して入れた利用者の参照先が消えるため）。
+   ```bash
+   { echo "> 修正版: [vX.Y.Z](https://github.com/53able/agentic-delivery-skills/releases/tag/vX.Y.Z)"; echo; \
+     gh release view vA.B.C --json body --jq .body; } > notes.md
+   gh release edit vA.B.C --notes-file notes.md
+   ```
 
 リリースの自動化そのものを止めるときは `gh workflow disable release-please.yml` を実行する。配布（main の最新）には影響しない。
 
